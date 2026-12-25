@@ -1,0 +1,102 @@
+# audio.py : fabrique une piste son par séquence (voix C + orchestre ponctuel + bruitages) et les repères pour l'animation.
+# Pour ajouter une règle : ajouter une entrée dans CLIPS (morceau de voix, pauses, bruitages, musique), puis relancer.
+import sys,os,json,subprocess,numpy as np
+from math import gcd
+from scipy.io import wavfile
+from scipy.signal import resample_poly
+import sfx as S
+from sfx import SR,bp
+def rd(f):
+    sr,a=wavfile.read(f);a=a.astype(float)/32768
+    if a.ndim>1:a=a.mean(1)
+    g=gcd(SR,sr);return resample_poly(a,SR//g,sr//g)
+O=rd('orchestre-seul.wav');O/=np.percentile(abs(O),99.9)
+VOIX={}
+def voix(f):
+    if f not in VOIX:v=rd(f);VOIX[f]=v/abs(v).max()
+    return VOIX[f]
+# pauses : (moment dans la voix, durée ajoutée, nom). fx : (nom de pause ou moment de voix, décalage, son, volume)
+# rep : autres repères (moments de voix) transmis à l'animation. musique : (mesure début, fin, calage, fondu entrée, fondu sortie)
+CLIPS=[
+ dict(id='intro',voix='voix-C-seule.wav',a=0,b=18.40,pre=3.6,post=1.5,
+  pauses=[(6.45,.35,'scene'),(7.6,.3,'trick'),(10.2,.15,'impress'),(11.85,.85,'biere'),(12.7,.55,'rate')],
+  rep=dict(bonsoir=.11,bienvenue=1.96,principe=3.77,montez=5.3,presente=6.6,reussi=7.83,public=8.8,gagnez=10.3,encore=13.0,essais=13.86,dignite=16.13,rembourse=17.1,ticket=18.3),
+  fx=[('scene',-.12,S.steps(),.42),('trick',0,S.whistle(500,1500,.22),.3),('trick',.2,S.whistle(1500,600,.22),.3),('impress',-.02,S.sparkle(),.3),
+      ('biere',.04,S.pop(),.75),('biere',.16,S.pour(.6),.4),('biere',.66,S.clink(),.35),('rate',0,S.balls(),.6),('ticket',.1,S.register(),.5)],
+  mus=[(0,4.9,0,.01,1.3)]),
+ dict(id='next',voix='voix-C-seule.wav',a=18.40,b=26.77,pre=1.1,post=1.3,
+  pauses=[(21.15,.75,'next'),(23.1,.15,'sourit'),(23.65,.2,'salue'),(24.95,.55,'quitte')],
+  rep=dict(attention=18.54,crie=19.48,cri=20.66,termine=21.34,sourire=22.46,saluer=23.21,partir=23.98,mechant=25.05,juste=25.7,definitif=26.55),
+  fx=[('attention',-.75,S.boing(150,.4),.3),('next',0,S.whistle(1700,350,.42,curve=1.4),.38),('next',.42,S.crash(),.42),('sourit',-.02,S.sparkle(),.4),('salue',0,S.whistle(700,380,.2),.3),
+      ('quitte',-.05,S.feet(),.5),('quitte',.25,S.whoosh(),.35),('definitif',.17,S.slam(),.7)],
+  mus=[(11,12,'attention',.01,.35)]),
+ dict(id='photo',voix='voix-C-seule.wav',a=26.77,b=31.45,pre=1.1,post=1.7,
+  pauses=[(28.05,.3,'photo'),(28.85,.5,'video')],
+  rep=dict(enfin=27.0,passe=29.05,reste=30.41,cadenas=31.38),
+  fx=[('photo',-.03,S.shutter(),.65),('video',0,S.shutter(),.6),('video',.12,S.boing(170,.4),.35),('passe',.55,S.whoosh(.5),.3),('cadenas',.05,S.lock(),.65)],mus=[]),
+ dict(id='fin',voix='voix-C-seule.wav',a=31.45,b=38.20,pre=.5,post=7.4,
+  pauses=[(33.8,.6,'canape'),(36.5,.75,'ridicule')],
+  rep=dict(place=32.39,surtout=34.12,peur=35.12,nous=36.79,venus=37.32,fin=38.15),
+  fx=[('canape',.02,S.couch(),.6),('ridicule',.03,S.honk(),.45),('ridicule',.4,S.whistle(1200,500,.3),.25)],
+  mus=[(17,24.8,('fin',.05-8),.03,.8)]),
+ # --- séquences en phrases séparées : segs = (fichier voix/x.wav, silence après). Repères : x = début, xf = fin, (x,.4) = à 40 % de la phrase
+ dict(id='canape',pre=.8,post=1.5,segs=[('c1',.55),('c2',.6),('c3',0)],
+  fx=[('c1f',.06,S.couch(),.6),('c2f',.06,S.couch(),.6),('c2',.2,S.sparkle(),.25),('c3',.1,S.ticktock(8,.2),.3),(('c3',.74),-.05,S.ding(),.35),(('c3',.74),0,S.boing(150,.5),.5),(('c3',.74),.55,S.sparkle(),.3)],mus=[]),
+ dict(id='groupe',pre=1.0,post=1.8,segs=[('g1',.5),('g2',.85),('g3',0)],
+  fx=[('g1',-.7,S.whistle(500,1500,.45),.3),('g1f',.05,S.clap(20,.5),.3),(('g2',.68),0,S.whistle(1500,600,.3),.28),('g2f',.1,S.register(),.5),('g3',-.1,S.pop(),.6),('g3f',.1,S.slurp(.9),.5)],mus=[]),
+ dict(id='routine',pre=1.0,post=1.6,segs=[('r1',.65),('r2',1.0),('r3',0)],
+  fx=[('r1',-.8,S.whoosh(),.3),('r1f',.12,S.slam(),.65),(('r2',.42),0,S.ticktock(12,.14),.3),('r2f',.08,S.whistle(1700,350,.3,curve=1.4),.3),('r2f',.36,S.crash(),.4),('r3f',0,S.clap(26,1.1),.45)],mus=[]),
+ dict(id='clash',pre=1.0,post=1.9,segs=[('k1',.75),('k2',.55),('k3',.55),('k4',.75),('k5',0)],
+  fx=[('k1f',-.35,S.thunder(),.6),(('k2',.35),0,S.feet(),.4),(('k2',.8),0,S.sparkle(),.3),(('k3',.12),0,S.balls(),.5),('k3f',0,S.whistle(700,1400,.22),.28),(('k4',0),-.1,S.pop(),.5),('k4f',-.15,S.clap(24,.9),.35),(('k5',.12),0,S.whistle(1700,500,.38),.25),(('k5',.12),.4,S.thud(),.6),('k5f',.0,S.ding(),.35)],
+  mus=[(11,12,('k1',-1.0),.01,.3)]),
+ *[dict(id=f'vet{n}',pre=1.0,post=1.6,segs=[('v1',.6),(f'v{n}',1.0),('v5',.6),('v6',0)],
+  fx=[('v1',-.1,S.whoosh(),.3),*[((f'v{n}',a),d,S.zip_(),.35) for a,d in z],('v5f',.0,S.register(),.4),(('v6',.38),0,S.buzz(.35),.3),('v6f',.1,S.slam(),.5),('v6f',.12,S.boing(170,.4),.3)],mus=[]) for n,z in((2,((.36,0),)),(4,((.42,0),)))],
+ *[dict(id=f'roue{n}',pre=1.0,post=2.0,segs=[('w1',.5),(f'w{n}',1.65),('w5',1.45),('w6',1.15),('w7',1.0),('w8',0)],
+  fx=[('w1',-.5,S.whistle(1500,500,.4),.28),('w1',-.05,S.slam(),.5),(f'w{n}f',.05,S.wheel(1.3),.45),('w5',-.15,S.ding(),.3),('w5f',.02,S.air(),.35),('w6',-.5,S.wheel(.4,8),.35),('w6f',-.05,S.balls(),.55),('w6f',.1,S.boing(170,.4),.35),('w7',-.5,S.wheel(.4,8),.35),('w7',-.1,S.zip_(),.35),('w8',-.5,S.wheel(.4,8),.35),(('w8',.28),0,S.buzz(.4),.25),('w8f',.1,S.feet(),.5),('w8f',.4,S.whoosh(),.35)],mus=[]) for n in(2,4)],
+]
+_ref=voix('voix-C-seule.wav');NIV=np.sqrt((_ref[abs(_ref)>.03]**2).mean())
+def phrase(k): # silences de bord coupés, même niveau que la voix de référence
+    v=rd(f'voix/{k}.wav');e=np.sqrt(np.convolve(v**2,np.ones(441)/441,'same'));i=np.where(e>.06*np.percentile(e,97))[0];v=v[max(0,i[0]-700):i[-1]+1800].copy()
+    v*=NIV/np.sqrt((v[abs(v)>.03*abs(v).max()]**2).mean());v[:400]*=np.linspace(0,1,400);v[-900:]*=np.linspace(1,0,900);return np.clip(v,-1.1,1.1)
+meta={}
+for q,c in enumerate(CLIPS):
+  if 'segs' in c:
+    ev={};parts=[];t=c['pre']
+    for k,g in c['segs']:
+        x=phrase(k);ev[k]=t;t+=len(x)/SR;ev[k+'f']=t;t+=g;parts+=[x,np.zeros(int(g*SR))]
+    w=np.concatenate(parts)
+  else:
+    v=voix(c['voix']);h=int(.02*SR);rms=np.sqrt(np.convolve(v**2,np.ones(h)/h,'same'));cuts=[]
+    for t,g,n in c['pauses']:
+        a,b=int((t-.2)*SR),int((t+.2)*SR);i=a+rms[a:b].argmin();cuts.append((i,g,n))
+    A,B=int(c['a']*SR),int(c['b']*SR)
+    at=lambda t:c['pre']+t-c['a']+sum(g for i,g,_ in cuts if i/SR<t)
+    ev={n:c['pre']+i/SR-c['a']+sum(x for _,x,_ in cuts[:k]) for k,(i,g,n) in enumerate(cuts)}
+    ev|={n:at(t) for n,t in c['rep'].items()}
+    parts=[];p=A
+    for i,g,_ in cuts:parts+=[v[p:i],np.zeros(int(g*SR))];p=i
+    w=np.concatenate(parts+[v[p:B]]);f=int(.01*SR);w[:f]*=np.linspace(0,1,f);w[-f:]*=np.linspace(1,0,f)
+  # durée arrondie à 1/12 s : les séquences s'enchaînent image par image
+  dur=np.ceil((c['pre']+len(w)/SR+c['post'])*12)/12;N=int(round(dur*SR));V=np.zeros(N);V[int(c['pre']*SR):int(c['pre']*SR)+len(w)]=w
+  lip=[int(np.sqrt((V[int(k*SR/12):int((k+1)*SR/12)]**2).mean())>.055) for k in range(int(round(dur*12)))]
+  V=np.tanh(1.3*bp(V,130,6800))*.8;M=np.zeros(N);F=np.zeros(N)
+  for b0,b1,w0,fi,fo in c['mus']:
+      t=w0 if isinstance(w0,(int,float)) else ev[w0] if isinstance(w0,str) else ev[w0[0]]+w0[1]
+      x=O[int(b0*2*SR):int(b1*2*SR)].copy()
+      i=int(t*SR)
+      if i<0:x=x[-i:];i=0
+      a,b=int(fi*SR),int(fo*SR);x[:a]*=np.linspace(0,1,a);x[-b:]*=np.linspace(1,0,b);e=min(N,i+len(x));M[i:e]+=x[:e-i]
+  for w0,d,x,g in c['fx']:
+      w0=ev[w0] if isinstance(w0,str) else ev[w0[0]]+w0[1]*(ev[w0[0]+'f']-ev[w0[0]])
+      i=int((w0+d)*SR);e=min(N,i+len(x));F[i:e]+=x[:e-i]*g
+  k=N//441+1;e=np.zeros(k);x=abs(V[::441])>.03;e[:len(x)]=x;e=np.minimum(1,np.convolve(e,np.ones(50)/50,'same')*2.5);e=np.interp(np.arange(N)/441,np.arange(k),e)
+  M=np.tanh(1.1*bp(M,90,6200))*(.62*(1-e)+.19*e);F=bp(F,70,7500)
+  r=np.random.default_rng(3+q);ns=bp(r.normal(0,1,N),500,6000)*.0022;cr=np.zeros(N);i=r.integers(0,N,int(N/SR*3));cr[i]=r.uniform(-.3,.3,len(i))
+  X=V+M+F+ns+bp(cr,800,7000);t=np.arange(N)/SR;X=np.interp(np.arange(N)+14*np.sin(2*np.pi*.55*t),np.arange(N),X)
+  pk=abs(X).max();X*=.82;pk2=abs(X).max()   # même volume pour toutes les séquences
+  if pk2>.97:X=np.where(abs(X)>.8,np.sign(X)*(.8+.17*np.tanh((abs(X)-.8)/.17)),X)
+  wavfile.write(f"out/{c['id']}.wav",SR,(X*32767).astype(np.int16))
+  subprocess.run(['ffmpeg','-v','error','-y','-i',f"out/{c['id']}.wav",'-b:a','112k',f"out/{c['id']}.mp3"],check=True)
+  meta[c['id']]=dict(dur=round(dur,4),ev={k:round(x,3) for k,x in ev.items()},lip=''.join(map(str,lip)))
+  print(c['id'],round(dur,2),'crête',round(pk,2))
+json.dump(meta,open('out/meta.json','w'))

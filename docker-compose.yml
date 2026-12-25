@@ -1,0 +1,10 @@
+services:
+  renegade:
+    build: .
+    image: renegade:latest
+    pull_policy: build
+    container_name: renegade
+    restart: unless-stopped
+    ports:
+      # port sur le serveur, à changer avec la variable PORT de la stack
+      - "${PORT:-8080}:80"
