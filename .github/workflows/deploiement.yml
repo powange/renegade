@@ -1,0 +1,53 @@
+name: Vérifier et déployer
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dessiner toutes les images du film
+        run: node test.js
+      - name: Construire l'image et lancer le site
+        run: |
+          docker network create proxy-network
+          docker compose up -d --build
+          for i in $(seq 15); do
+            if docker compose exec -T renegade wget -qO /tmp/page http://127.0.0.1/; then break; fi
+            sleep 1
+          done
+          docker compose exec -T renegade grep -q 'Règles de la Renegade' /tmp/page
+
+  deployer:
+    needs: verifier
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: deploiement
+    steps:
+      - name: Prévenir Portainer
+        env:
+          WEBHOOK: ${{ secrets.PORTAINER_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "::warning::Rien n'est déployé : ajouter le secret PORTAINER_WEBHOOK_URL (voir le README)."
+            exit 0
+          fi
+          # le dépôt est public : ne jamais afficher l'adresse, même en cas d'erreur
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST --max-time 60 --retry 3 --retry-delay 10 "$WEBHOOK") || true
+          case "$code" in
+            2??) echo "Portainer a reçu la demande ($code). Le résultat du déploiement s'affiche dans Portainer." ;;
+            000) echo "::error::Portainer ne répond pas : son adresse doit être joignable depuis internet, avec un certificat valide."; exit 1 ;;
+            404) echo "::error::Webhook inconnu de Portainer (404) : recopier son adresse dans le secret."; exit 1 ;;
+            409) echo "::error::Portainer refuse la mise à jour (409) : un déploiement est déjà en cours, ou l'auteur de la stack n'existe plus."; exit 1 ;;
+            *) echo "::error::Réponse inattendue de Portainer ($code)."; exit 1 ;;
+          esac

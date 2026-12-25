@@ -11,7 +11,20 @@ Tout tient dans une seule page web : aucun service externe, aucun cookie, aucune
 3. Seulement si le dépôt devient privé : activer **Authentication**, avec un jeton GitHub qui a le droit de lecture sur ce dépôt (*Contents: read*)
 4. **Deploy the stack**
 
-Portainer construit l'image lui-même à partir du dépôt. Pour mettre à jour : **Pull and redeploy**.
+Portainer construit l'image lui-même à partir du dépôt.
+
+### Déploiement automatique
+
+À chaque push sur `main`, GitHub Actions vérifie le film et l'image, puis demande à Portainer de redéployer la stack. À régler une fois :
+
+1. Dans Portainer, sur la stack : activer **GitOps updates**, mécanisme **Webhook**, copier l'adresse, puis enregistrer.
+2. Dans GitHub, **Settings → Secrets and variables → Actions → New repository secret** : nom `PORTAINER_WEBHOOK_URL`, valeur l'adresse copiée.
+
+Portainer doit être joignable depuis internet. Il ne redéploie que s'il y a un nouveau commit. Un workflow vert veut dire que Portainer a bien reçu la demande ; le résultat du déploiement se voit dans Portainer.
+
+Sans webhook : **Pull and redeploy** dans la stack.
+
+### Nginx
 
 Aucun port n'est publié sur le serveur. Le conteneur rejoint le réseau Docker `proxy-network`, déjà utilisé par nginx, qui le joint à l'adresse `http://renegade:80`.
 
