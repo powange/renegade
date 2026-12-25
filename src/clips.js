@@ -256,5 +256,106 @@ roue(t,{e,dur,talk,libre}){
  s+=guy({...host,x:1215,y:856,s:1,e:t>e.w8&&t<at('w8',.5)?'shout':t>e.w8f?'wink':talk(t),headTilt:-4+3*b,...(t>spin&&t<e.w5?{L:{h:[-104,-262],k:[-112,-180],a:-15,t:'open'},R:{h:[104,-262],k:[112,-180],a:15,t:'open'}}:present(b))})+curtain();
  if(during(t,at('w8',.28),cat+.3))s+=burst(960,270,4,.62*back((t-at('w8',.28))/.2)*(1-ease((t-cat)/.2)),'NEXT !');
  return shake(t-e.w1-.05,s+crowd(t,Math.max(during(t,spin,e.w5)?.8:0,during(t,at('w8',.28),cat)?1:0)))+irisIO(t,dur,390,520)},
+
+enfants(t,{e,dur,talk}){
+ const b=Math.sin(t*4.2),st=e.e1f+.1,nuit=ease((t-e.e2+.2)/.3)*(1-ease((t-e.e2f-.1)/.3)),jeu=t>e.e2f+.35;let s=set(640);
+ // la lune et l'horloge du coucher
+ if(nuit>0)s+=`<g opacity="${nuit}"><path d="M-10 -10H1450V770H-10Z" fill="${C.ink}" opacity=".45"/>${el('M500 170A95 95 0 1 0 600 330A110 110 0 0 1 500 170Z',C.must,6)}${[[300,260],[720,190],[820,330],[380,400]].map(([x,y],i)=>star(x,y,.7+.2*Math.sin(t*5+i),0,C.white)).join('')}</g>`;
+ // deux petits, tout habillés, repartent se coucher avec leur doudou
+ if(t<e.e2f+.5){const go=cl((t-e.e2-.2)/(e.e2f-e.e2));[[lea,560,0],[max,770,.12]].forEach(([c,x0,d],i)=>{const u=cl(go-d),x=mix(x0,-260-i*60,u);s+=`<g>${guy({...c,x,y:852,s:.6,flip:u>0?1:0,...(u>0?walk(t):hips),e:t<e.e1?'happy':u>0?'bored':'worry',headTilt:u>0?6*b:3*b,fL:u>0?walk(t).fL:[-34,0]})}${i?nounours(x+(u>0?-46:52),800,.9):ballon(x+(u>0?-50:52),770,t)}</g>`})}
+ // les grands, eux, s'amusent comme des enfants
+ if(jeu){const f=t-e.e2f-.35,x=mix(-200,430,back(f/.6)),hop=40*Math.abs(Math.sin(t*7));
+  s+=ln(`M${x-120} ${838-hop}L${x+118} ${640-hop}`,C.ink,20)+ln(`M${x-120} ${838-hop}L${x+118} ${640-hop}`,C.wood,10)+guy({...tom,x,y:852-hop,s:1,e:'happy',tilt:5*b,L:{h:[60,-140],k:[-30,-110],a:60,t:'fist'},R:{h:[82,-158],k:[110,-120],a:40,t:'fist'},fL:[-46,0],fR:[52,-10]})+G(x+128,622-hop,12,1,el('M-34 46L-26 -30L-14 -58L2 -34Q40 -20 58 14Q56 36 34 32L10 22L16 50Z',C.wood,6)+ci(12,-6,3,C.ink,3)+ln('M-26 -30Q-52 -10 -40 34',C.red,12));
+  s+=guy({...zoe,x:mix(1700,810,back(f/.6)),y:852-24*Math.abs(Math.sin(t*6+1)),s:1,e:'happy',L:{h:[-104,-262],k:[-110,-180],a:-15,t:'fist'},R:{h:[80,-120],k:[100,-160],a:20,t:'open'}})+ballon(mix(1700,810,back(f/.6))-104,570-24*Math.abs(Math.sin(t*6+1)),t)}
+ s+=guy({...host,x:1165,y:856,s:1.03,e:t<e.e2-.1?(t>e.e1?'shout':'smile'):t>e.e3f?'wink':talk(t),headTilt:-4+3*b,...(t<e.e2-.1?{L:{h:[-96,-268+8*b],k:[-116,-180],a:-4,t:'point'},R:hips.R}:t<e.e2f?{L:{h:[-122,-190],k:[-90,-140],a:-80,t:'point'},R:hips.R}:present(b))});
+ s+=curtain();
+ const tet=G(0,6,0,1.05,ci(0,40,30,'none',12)+el('M-62 -6Q0 -44 62 -6Q58 26 0 26Q-58 26 -62 -6Z',C.must,6)+el('M-20 -24C-34 -76 34 -76 20 -24Z',C.pink,6));
+ s+=no(665,290,back((t-st)/.2)*(1-ease((t-e.e2+.25)/.15)),tet);
+ return shake(t-st,s+crowd(t,t>e.e3f-.2?1:0))+irisIO(t,dur,1165,600)},
+
+soft(t,{e,dur,talk}){
+ const b=Math.sin(t*4.2),at=(k,f)=>mix(e[k],e[k+'f'],f),bz=at('s2',.42),pop=e.s2f+.2,mal=e.s3+.1;let s=set(640);
+ const ado={...lea,hair:'spikes',shirt:C.red}; // l'ado : plus petit que les autres, toujours habillé
+ if(t<mal){
+  let p=t<e.s1f-.35?{...cascade(t),e:'happy'}:t<pop?{...hips,e:t>bz?'worry':'happy',headTilt:-6}:{...leve(t,(x,y)=>soda(x,y,6,1.1*back((t-pop)/.25))),e:'happy',headTilt:-5};
+  s+=guy({...ado,x:640,y:852,s:.8,...p})+stars(t-e.s1f+.3,640,520,210)+stars(t-pop-.1,740,560,110);
+  if(during(t,e.s2-.1,pop+.2)){const y=mix(-120,300,back((t-e.s2+.1)/.35)),f=Math.max(0,t-pop);s+=`<g opacity="${1-f*5}">${beer(640,y,5*b,1.9)}</g>`}
+  s+=no(640,300,1.05*back((t-bz)/.2)*(1-ease((t-pop)/.15)),'').replace(/<circle cx="0" cy="0" r="135"[^>]*>/,'');
+ }else{ // le lendemain matin : canapé des grands, poches de glace
+  const u=back((t-mal)/.35);s+=el('M150 150H470V400H150Z',C.white,8)+`<g clip-path="none">${ci(310,300,58,C.must,6)}${[0,1,2,3,4,5,6].map(i=>ln('M0 -72V-92',C.ink,7,`transform="translate(310 300) rotate(${-90+i*30})"`)).join('')}</g>`+el('M150 330H470V400H150Z',C.teal,6)+ln('M310 150V400',C.ink,7);
+  const glace=x=>G(x,566,b*3,1,el('M-40 14C-52 -10 -30 -30 -12 -34L-16 -48H16L12 -34C30 -30 52 -10 40 14Z',C.white,5)+ln('M-14 -36H14',C.red,8));
+  s+=`<g transform="translate(0 ${(1-Math.min(1,u))*400})">`+sofa(400,858,1,guy({...max,...sit,x:310,y:862,s:.86,hair:'none',e:'sad',headTilt:0,L:knees.L,R:{h:[52,-330],k:[120,-220],a:-30,t:'flat'}})+guy({...zoe,...sit,x:490,y:862,s:.86,e:'sad',headTilt:0,R:knees.R,L:{h:[-52,-330],k:[-120,-220],a:30,t:'flat'}}))+glace(310)+glace(490)+[310,490].map((x,j)=>[0,1,2].map(i=>{const a=t*4+i*2.1+j;return star(x+92*Math.cos(a),520+20*Math.sin(a),.42,t*90)}).join('')).join('')+'</g>';
+  s+=guy({...ado,x:830,y:852,s:.8,...(t<e.s3f?cascade(t):leve(t,(x,y)=>soda(x,y,6,1.1))),e:t>e.s3f?'wink':'happy',drop:3+3*b})}
+ s+=guy({...host,x:1165,y:856,s:1.03,e:during(t,bz,pop)?'shout':t>e.s3f?'wink':talk(t),headTilt:-4+3*b,...(during(t,e.s2,pop)?{L:{h:[-96,-268],k:[-116,-180],a:14*Math.sin(t*12),t:'point'},R:hips.R}:present(b))});
+ return s+curtain()+crowd(t,Math.max(during(t,e.s1f-.3,e.s2)?1-ease((t-e.s2+.3)/.3):0,during(t,pop,mal)?1-ease((t-mal+.2)/.2):0))+irisIO(t,dur,830,620)},
+
+eau(t,{e,dur,talk}){
+ const b=Math.sin(t*4.2),at=(k,f)=>mix(e[k],e[k+'f'],f),ouf=at('o1',.45),pop=e.o2f+.1,boit=e.o3-.05;let s=set(620);
+ // une seule balle, une main à l'autre : réussi, mais bon
+ const q=(t*.8)%2,d=q<1?1:-1,u=q%1,bx=d*mix(-104,104,u),by=-174-260*4*u*(1-u);let p;
+ if(t<e.o2-.15)p={e:t<ouf?'smug':'smile',L:{h:[-104,-150],k:[-94,-130],a:-8,t:'open'},R:{h:[104,-150],k:[94,-130],a:8,t:'open'},top:ball(bx,by,18,C.red),headTilt:bx/22};
+ else if(t<pop)p={e:'happy',L:{h:[-60,-170],k:[-110,-140],a:20,t:'flat'},R:{h:[60,-170],k:[110,-140],a:-20,t:'flat'},drop:3*Math.abs(Math.sin(t*12))};
+ else if(t<boit)p={...leve(t,(x,y)=>eau(x,y,4,1.1*back((t-pop)/.25))),e:'worry',headTilt:-6};
+ else if(t<e.o3f)p={e:'closed',L:hips.L,R:{h:[62,-214],k:[122,-150],a:-20,t:'fist'},front:eau(48,-238+3*Math.sin(t*9),-38,1),headTilt:-4};
+ else p={...leve(t,(x,y)=>eau(x,y,4,1.1)),e:'smug'};
+ s+=guy({...max,x:620,y:852,s:1.05,...p});
+ // silence dans la salle : la boule d'herbe passe
+ if(during(t,ouf,e.o2+.6)){const f=(t-ouf)/(e.o2+.6-ouf),x=mix(-80,1520,f),y=800-60*Math.abs(Math.sin(t*6));s+=G(x,y,t*320,1,[0,1,2,3,4,5].map(i=>`<ellipse rx="50" ry="${16+i*6}" fill="none" stroke="${i%2?C.wood:C.dteal}" stroke-width="6" transform="rotate(${i*31})"/>`).join('')+`<circle r="50" fill="none" stroke="${C.ink}" stroke-width="5"/>`)}
+ const pts=back((t-ouf)/.2)*(1-ease((t-e.o2+.1)/.15));s+=pts>0?G(620,265,-4,pts,el('M-120 -56H120V56H30L0 92L-30 56H-120Z',C.white,7)+[-55,0,55].map((x,i)=>ci(x,0,t>ouf+.25*i?13:5,C.ink,0)).join('')):'';
+ if(during(t,pop+.1,boit))for(let i=0;i<3;i++){const f=((t-pop)*1.4+i/3)%1;s+=G(745+i*24-20,520+f*120,0,(1-f)*.9,el('M0 -22C14 0 14 14 0 16C-14 14 -14 0 0 -22Z','#c9d3cc',5))}
+ s+=guy({...host,x:1165,y:856,s:1.03,e:t<e.o2-.1&&t>ouf?'bored':t>e.o3f?'wink':talk(t),headTilt:-4+3*b,...present(b)});
+ return s+curtain()+crowd(t,0)+irisIO(t,dur,620,600)},
+
+exceptionnel(t,{e,dur,talk}){
+ const b=Math.sin(t*4.2),fou=e.x2-.1,cad=e.x3+.55*(e.x3f-e.x3),ap=back((t-cad)/.5),k=ease((t-fou)/.4),end=t>e.x4-.2;let s=set(600);
+ s+=`<clipPath id="mur"><path d="M-10 -10H1450V768H-10Z"/></clipPath><g clip-path="url(#mur)">${rayons(600,480,t,k)}</g>`;
+ // Léa, sur un monocycle, à sept balles
+ const x=600+46*Math.sin(t*2.6),r=t*150,py=y=>852-y;
+ if(t<cad){const p1=(a)=>[x+26*Math.cos(a),py(62)+26*Math.sin(a)],a=t*5,A=p1(a),B=p1(a+Math.PI);
+  s+=ln(`M${x} ${py(62)}V${py(190)}`,C.ink,18)+ci(x,py(62),58,'none',14)+[0,1,2,3].map(i=>ln(`M${x} ${py(62)}l${54*Math.cos(r/57+i*Math.PI/2)} ${54*Math.sin(r/57+i*Math.PI/2)}`,C.ink,4)).join('')+ln(`M${A}L${B}`,C.ink,10);
+  s+=guy({...lea,x,y:py(110),s:.95,...cascade(t,2.2,mix(300,380,k),7),fL:[(A[0]-x)/.95-10,(A[1]-py(110))/.95],fR:[(B[0]-x)/.95+10,(B[1]-py(110))/.95],kL:[-52,-70],kR:[52,-70],e:'happy',tilt:4*Math.sin(t*2.6),shadow:0})
+ }else s+=guy({...lea,x:470,y:852,s:1.02,e:t>e.x4f?'wink':'happy',L:{h:[-104,-262],k:[-110,-180],a:-15,t:'open'},R:{h:[104,-262],k:[110,-180],a:15,t:'open'},drop:4+4*Math.sin(t*9)});
+ // la récompense mystère, bien plus grosse que la bière
+ if(t>cad){const y=mix(-400,790,Math.min(1.02,ap)),sec=end?5*Math.sin(t*22):0;s+=el(`M690 ${y+64}V${y+10}H930V${y+64}Z`,C.white,7)+G(810,y,sec,1,el('M-105 10V-170H105V10Z',C.must,8)+el('M-18 10V-170H18V10Z',C.red,6)+el('M-122 -170V-222H122V-170Z',C.must,8)+el('M-18 -170V-222H18V-170Z',C.red,6)+el('M0 -224C-30 -290 -96 -280 -84 -240Q-60 -218 0 -224C30 -290 96 -280 84 -240Q60 -218 0 -224Z',C.red,7)+T(0,-46,120,'?',C.white,'l',out(12)))+stars(t-cad-.4,810,500,260)+(t>e.x3f-.1?G(1000,808,0,back((t-e.x3f+.1)/.2),beer(0,0,-6,.8)+T(4,-66,34,'bof')):'')}
+ if(k>0)s+=confetti(t,Math.round(40*k));
+ s+=guy({...host,x:1190,y:856-(k&&t<cad?22*Math.abs(Math.sin(t*8)):0),s:1.0,e:t>e.x4f?'wink':talk(t),headTilt:-4+3*b,...(end?{L:{h:[-34,-206],k:[-122,-140],a:8,t:'point'},R:hips.R}:k&&t<cad?{L:{h:[-104,-262],k:[-112,-180],a:-15,t:'open'},R:{h:[104,-262],k:[112,-180],a:15,t:'open'}}:present(b))})+curtain();
+ const fol=t>fou&&t<e.x3?3+3*Math.sin(t*40):0;return `<g transform="translate(${fol} ${-fol})">${s}${crowd(t*(k?1.4:1),k)}</g>`+irisIO(t,dur,810,640)},
+
+// Ajoutée d'office après les vêtements ou la roue. Aucun mineur n'est dessiné ici, exprès.
+mineurs(t,{e,dur,talk}){
+ const b=Math.sin(t*4.2),st=e.m1f+.08,r=e.m2,u=back((t-.35)/.4);let s=set(560);
+ s+=`<g transform="translate(0 ${(Math.min(1.05,u)-1)*600})">${ln('M180 210Q560 262 940 210',C.ink,8)}${G(370,345,3*b,2.2,TSHIRT(C.red))}${G(750,350,-3*b,2.2,FUTAL(C.dteal))}</g>`;
+ const c=back((t-st+.15)/.25);if(c>0)s+=G(560,360,0,c*.62,ln('M-78 -60V-130C-78 -240 78 -240 78 -130V-60',C.ink,52)+ln('M-78 -60V-130C-78 -240 78 -240 78 -130V-60',C.teal,36)+el('M-150 -84H150Q164 -84 164 -70V120Q164 160 124 160H-124Q-164 160 -164 120V-70Q-164 -84 -150 -84Z',C.must,8)+ci(0,20,24,C.ink,0)+ln('M0 24V84',C.ink,20));
+ s+=G(560,640,-2,back((t-e.m1-.3)/.3),el('M-330 -95H330V95H-330Z',C.white,7)+T(0,-18,58,'MINEURS :')+T(0,58,64,'ON GARDE TOUT !',C.red));
+ s+=guy({...host,x:1130,y:856,s:1.08,e:r&&t>e.m2f?'wink':talk(t),headTilt:-3+2*b,...(t<st+.3?{L:{h:[-96,-268+6*b],k:[-116,-180],a:-4,t:'point'},R:hips.R}:{L:{h:[-60,-150],k:[-120,-120],a:70,t:'flat'},R:{h:[60,-150],k:[120,-120],a:-70,t:'flat'}})});
+ return shake(t-st,s+curtain()+crowd(t,0))+irisIO(t,dur,1130,600)},
+
+filrouge(t,{e,dur,talk}){
+ const b=Math.sin(t*4.2),at=(k,f)=>mix(e[k],e[k+'f'],f),st=e.f2f+.05,go=ease((t-e.f3+.1)/1),x=mix(620,235,go),sc=mix(1.05,.84,go),bravo=at('f5',.5),ko=e.f5f+.1;let s=set(620);
+ // les essais s'enchaînent sans fin : une demi-seconde de jonglage, une demi-seconde de chute
+ const side=t>e.f3,T0=side?e.f3+.8:.5,k=Math.max(0,Math.floor((t-T0)/.95)),f=((t-T0)%.95+.95)%.95,n=side?52+k*37:[9,17,28,39,47,51][Math.min(5,k)];
+ const suivants=[[zoe,e.f4-.3,at('f4',.95),3],[tom,at('f4',.95)+.1,99,5]];
+ for(const[c,a,z,nb]of suivants)if(t>a){const u=ease((t-a)/.45),v=ease((t-z)/.45);if(v<1)s+=guy({...c,x:mix(mix(-160,680,u),1650,v),y:852,s:1,...(u<1||v>0?walk(t):cascade(t,nb==5?1.9:1.4,nb==5?360:260,nb)),e:'happy'})}
+ let p;const barbe=cl((t-e.f4)/(bravo-e.f4));
+ if(t<e.f3-.1&&t>e.f2)p={L:{h:[-104,-262],k:[-110,-180],a:-15,t:'open'},R:{h:[104,-262],k:[110,-180],a:15,t:'open'},e:'happy'};
+ else if(go>0&&go<1)p={...walk(t),flip:1,e:'smile'};
+ else if(t>=ko)p={...hips,e:'closed',shadow:0};
+ else if(t>=bravo)p={...cascade(t,1.3),e:'happy',drop:4*Math.sin(t*9)};
+ else p=f<.5?{...cascade(t,.95),e:side?'smug':'worry'}:{...oops(t),e:'worry'};
+ // le fil rouge, noué à la taille
+ if(t>st-.15){const u=ease((t-st+.15)/.3);const c=ease((t-ko)/.3),d=`M${x+60*c} ${852-110*sc*(1-c)-30*c}Q${mix(x,820,.5*u)} 880 ${mix(x,900,u)} 838T${mix(x,1320,u)} 842`;s+=ln(d,C.ink,13)+ln(d,C.red,6)}
+ const noeud=t>st-.15?ln('M-52 -116Q0 -102 52 -116',C.ink,17)+ln('M-52 -116Q0 -102 52 -116',C.red,9)+el('M0 -108L-26 -126Q-32 -108 -26 -92ZM0 -108L26 -126Q32 -108 26 -92Z',C.red,4):'';
+ const tombe=ease((t-ko)/.3)*88,dort=t>ko;
+ s+=`<g transform="rotate(${tombe} ${x-40} ${mix(846,812,tombe/88)})">`+guy({...max,x,y:852,s:sc,...p,beard:barbe>.05?barbe:0,front:(p.front||'')+noeud})+'</g>';
+ if(!dort&&t<bravo&&(t<e.f2||side&&go>=1)&&f>=.5&&t>T0)s+=dropped(f-.5,x);
+ if(t>bravo)s+=stars(t-bravo,235,470,200);
+ // compteur
+ const cv=t<e.f2-.1?back((t-.5)/.25):side&&go>=1&&t<bravo?back((t-e.f3-.9)/.25):0;s+=carte(side?330:960,side?300:275,cv*(side?.8:1),'ESSAI N°',String(n),C.red,f/.3);
+ if(t>bravo&&t<ko+.1)s+=burst(330,300,-5,.6*back((t-bravo)/.2)*(1-ease((t-ko)/.1)),'ENFIN !');
+ if(dort)for(let i=0;i<3;i++){const q=(t*.8+i/3)%1;s+=T(500+q*60,740-q*150,34+q*34,'Z',C.ink,'l',`opacity="${Math.sin(q*Math.PI)}"`)}
+ s+=guy({...host,x:1175,y:856,s:1.03,e:t>e.f5f+.4?'wink':talk(t),headTilt:-4+3*b,...(t>e.f3&&t<e.f3f?{L:{h:[-122,-190],k:[-90,-140],a:-80,t:'point'},R:hips.R}:present(b))})+curtain();
+ s+=t<e.f3-.1?`<g opacity="${1-ease((t-e.f3+.35)/.2)}">${tampon(620,290,t-st,'FIL ROUGE',.8,-6)}</g>`:'';
+ return shake(t-st,s+crowd(t,during(t,at('f1',.55),e.f2)?1:during(t,bravo,ko)?1:during(t,e.f4+.6,e.f5)?.4:0))+irisIO(t,dur,235,740)},
 };
 for(const[n,l]of[[2,1],[4,3]]){DRAW['vet'+n]=(t,o)=>DRAW.vetements(t,{...o,libre:l});DRAW['roue'+n]=(t,o)=>DRAW.roue(t,{...o,libre:l})}
+DRAW.minvet=DRAW.minroue=DRAW.mineurs;

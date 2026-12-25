@@ -59,3 +59,11 @@ const vole=(f,x,y,vx,b)=>f<0||f>1.5?'':G(x+vx*f,y-820*f+900*f*f,f*400*Math.sign(
 const TSHIRT=c=>el('M-44 -36L-20 -46Q0 -34 20 -46L44 -36L66 0L42 14L36 4V52H-36V4L-42 14L-66 0Z',c);
 const FUTAL=c=>el('M-46 -50H46L58 60H12L0 -6L-12 60H-58Z',c);
 const SHOE=el('M-15 -4C-17 -30 12 -32 16 -22C38 -24 48 -4 40 0L-10 0Q-15 0 -15 -4Z',C.ink)+ln('M8 -18Q16 -16 20 -11',C.cream,3);
+// soda (paille) et verre d'eau
+const verre=(x,y,a,s,f,paille)=>G(x,y,a,s,(paille?ln('M4 -10L16 -70L36 -78',C.ink,13)+ln('M4 -10L16 -70L36 -78',C.red,6):'')+el('M-24 -40H24L18 36Q0 40 -18 36Z',C.white,5)+`<path d="M-20.500 -20H20.500L16.500 32Q0 36 -16.500 32Z" fill="${f}"/>`+(paille?[[-8,4],[6,16],[-3,24],[9,-6]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="3" fill="${C.white}"/>`).join(''):'')+ln('M-24 -40H24L18 36Q0 40 -18 36Z',C.ink,5));
+const soda=(x,y,a=0,s=1)=>verre(x,y,a,s,C.red,1),eau=(x,y,a=0,s=1)=>verre(x,y,a,s,'#c9d3cc',0);
+const leve=(t,f)=>({L:hips.L,R:{h:[104,-262+8*Math.sin(t*8)],k:[118,-170],a:0,t:'fist'},front:f(110,-292+8*Math.sin(t*8))});
+const ballon=(x,y,t)=>ln(`M${x} ${y}Q${x+14} ${y-80} ${x+10*Math.sin(t*2)} ${y-150}`,C.ink,4)+ov(x+10*Math.sin(t*2),y-190,34,42,C.red);
+const nounours=(x,y,s=1)=>G(x,y,0,s,ci(-16,-58,9,C.wood)+ci(16,-58,9,C.wood)+ov(0,-10,24,28,C.wood)+ci(0,-42,23,C.wood)+ci(-8,-46,1.5,C.ink,3)+ci(8,-46,1.5,C.ink,3)+ov(0,-36,5,4,C.ink,0));
+const rayons=(x,y,t,k,f=C.must)=>k<=0?'':`<g transform="translate(${x} ${y}) rotate(${t*14})" opacity="${.75*k}">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<path transform="rotate(${i*36})" d="M0 0L-70 -900H70Z" fill="${f}"/>`).join('')}</g>`;
+const confetti=(t,n=34)=>{let s='';for(let i=0;i<n;i++){const p=(t*.32+i*.137)%1,x=(i*211)%1300+70+30*Math.sin(t*3+i);s+=`<rect x="-9" y="-6" width="18" height="12" fill="${[C.red,C.must,C.white][i%3]}" stroke="${C.ink}" stroke-width="3" transform="translate(${x} ${-30+p*900}) rotate(${t*200+i*40})"/>`}return s};

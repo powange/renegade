@@ -66,6 +66,8 @@ Touches pendant le film : espace = pause, flèches = séquence précédente ou s
 - Changer un dessin ou l'écran : modifier `src/`, puis `python3 build.py` (Python seul, sans dépendance) crée `Regles-Renegade.html`.
 - Changer un son : `python3 audio.py` (demande `numpy`, `scipy` et `ffmpeg`), puis `python3 build.py`.
 - Ajouter une règle : une entrée dans `CLIPS` (`audio.py`), une fonction dans `src/clips.js`, une ligne dans `src/liste.js`.
+- Dans `src/liste.js`, `option:1` range une règle dans « En option », éteinte au départ.
+- Après les vêtements ou la roue, le film rappelle toujours que les mineurs n'enlèvent aucun vêtement (séquence `mineurs`). Aucun personnage mineur n'apparaît dans ces séquences : à garder ainsi.
 - `node test.js` dessine toutes les images de toutes les séquences et signale les erreurs.
 - `voix/voix.py` enregistre de nouvelles phrases avec la même voix.
 

@@ -78,3 +78,8 @@ def thunder():
     t=T(1.1);return norm(bp(R.normal(0,1,len(t)),50,900)*np.exp(-3.4*t)*(1+.6*np.sin(2*np.pi*9*t))+.8*np.concatenate([thud(55,.7,.9),np.zeros(len(t)-int(.7*SR))]))
 def clap(n=26,d=1.):
     return norm(seq([(R.uniform(0,d-.05),bp(R.normal(0,1,int(.04*SR)),900,3800)*np.exp(-110*T(.04))) for _ in range(n*3)],d))
+def grillons(d=1.6):
+    t=T(d);return norm(np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*38*t)>0)*(np.sin(2*np.pi*2.6*t)>.1)*env(len(t),.05,.1))
+def berceuse():return norm(seq([(i*.22,bell(f,.7,5)) for i,f in enumerate((1319,1319,1568,1319,1319,1568))],2.0))
+def foule(d=2.2):
+    t=T(d);x=bp(R.normal(0,1,len(t)),350,1500)*(1+.35*np.sin(2*np.pi*5.3*t))+.5*bp(R.normal(0,1,len(t)),1500,3600);return norm(x*env(len(t),.25,.6))

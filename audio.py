@@ -53,6 +53,18 @@ CLIPS=[
   fx=[('v1',-.1,S.whoosh(),.3),*[((f'v{n}',a),d,S.zip_(),.35) for a,d in z],('v5f',.0,S.register(),.4),(('v6',.38),0,S.buzz(.35),.3),('v6f',.1,S.slam(),.5),('v6f',.12,S.boing(170,.4),.3)],mus=[]) for n,z in((2,((.36,0),)),(4,((.42,0),)))],
  *[dict(id=f'roue{n}',pre=1.0,post=2.0,segs=[('w1',.5),(f'w{n}',1.65),('w5',1.45),('w6',1.15),('w7',1.0),('w8',0)],
   fx=[('w1',-.5,S.whistle(1500,500,.4),.28),('w1',-.05,S.slam(),.5),(f'w{n}f',.05,S.wheel(1.3),.45),('w5',-.15,S.ding(),.3),('w5f',.02,S.air(),.35),('w6',-.5,S.wheel(.4,8),.35),('w6f',-.05,S.balls(),.55),('w6f',.1,S.boing(170,.4),.35),('w7',-.5,S.wheel(.4,8),.35),('w7',-.1,S.zip_(),.35),('w8',-.5,S.wheel(.4,8),.35),(('w8',.28),0,S.buzz(.4),.25),('w8f',.1,S.feet(),.5),('w8f',.4,S.whoosh(),.35)],mus=[]) for n in(2,4)],
+ dict(id='enfants',pre=1.0,post=1.7,segs=[('e1',.75),('e2',.9),('e3',0)],
+  fx=[('e1f',.08,S.slam(),.55),('e2',-.1,S.berceuse(),.22),('e2f',.4,S.boing(150,.5),.45),('e3',.3,S.whistle(700,1500,.25),.2),('e3f',.05,S.clap(24,1),.35)],mus=[]),
+ dict(id='soft',pre=1.0,post=1.7,segs=[('s1',.7),('s2',1.05),('s3',0)],
+  fx=[('s1f',-.3,S.sparkle(),.3),('s1f',-.2,S.clap(18,.6),.25),(('s2',.42),0,S.buzz(.4),.28),('s2f',.2,S.pop(),.7),('s2f',.32,S.pour(.6),.35),('s3',.1,S.whoosh(),.25),('s3f',.05,S.sparkle(),.35)],mus=[]),
+ dict(id='eau',pre=1.0,post=1.6,segs=[('o1',1.5),('o2',.9),('o3',0)],
+  fx=[('o1f',-.1,S.grillons(1.4),.16),('o2f',.1,S.pop(),.6),('o2f',.25,S.pour(.5),.35),('o3f',.0,S.slurp(.6),.3)],mus=[]),
+ dict(id='exceptionnel',pre=1.0,post=2.2,segs=[('x1',.6),('x2',1.3),('x3',.9),('x4',0)],
+  fx=[('x2',-.1,S.foule(3.4),.4),('x2f',.0,S.clap(40,1.3),.35),(('x3',.55),-.3,S.whistle(1700,500,.35),.22),(('x3',.55),.12,S.slam(),.5),('x3f',.0,S.sparkle(),.35),('x4f',.05,S.boing(170,.4),.35)],
+  mus=[(21,23,('x2',-.1),.02,.5)]),
+ *[dict(id=i,pre=.9,post=1.5,segs=g,fx=[('m1',-.5,S.whoosh(),.25),('m1f',.05,S.lock(),.55)],mus=[]) for i,g in(('minvet',[('m1',0)]),('minroue',[('m1',.75),('m2',0)]))],
+ dict(id='filrouge',pre=1.0,post=2.2,segs=[('f1',.6),('f2',.8),('f3',.6),('f4',.9),('f5',0)],
+  fx=[('f1',-.0,S.balls(),.35),('f1',.95,S.balls(),.35),('f1',1.9,S.balls(),.35),('f1f',-.3,S.clap(20,.7),.3),('f2f',-.05,S.zip_(),.4),('f2f',.05,S.slam(),.5),('f3',0,S.feet(),.35),('f3f',.2,S.balls(),.35),('f4',-.3,S.feet(),.3),('f4f',.2,S.balls(),.35),(('f5',.5),0,S.clap(24,.8),.35),(('f5',.5),.05,S.sparkle(),.3),('f5f',.1,S.whistle(900,250,.35),.3),('f5f',.42,S.thud(),.7)],mus=[]),
 ]
 _ref=voix('voix-C-seule.wav');NIV=np.sqrt((_ref[abs(_ref)>.03]**2).mean())
 def phrase(k): # silences de bord coupés, même niveau que la voix de référence
