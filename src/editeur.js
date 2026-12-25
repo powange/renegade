@@ -41,7 +41,10 @@ const voixDe=l=>D.phrases.map(p=>V[p._id+l]?.b64??null),dureeVoix=(p,l)=>V[p._id
 const mixee={};const cleSon=l=>JSON.stringify([D.debut,D.fin,D.phrases.map(p=>[p.pause,V[p._id+l]?.n??(p[l]||p.fr).length]),D.sons]);
 function metaDe(l){const x=mixee[l];if(x?.cle==cleSon(l))return x.meta;const m=repere(D,VU,D.phrases.map(p=>dureeVoix(p,l)));m.lip=Array.from({length:Math.round(m.dur*12)},(_,k)=>m.st.some(([a,b])=>k/12>=a&&k/12<b&&k%3)?1:0).join('');return m}
 surErreur=(id,e)=>{console.error(e);dit('Oups : '+e.message)};
-let minuteur;function applique(){numerote();for(const k in PROPRES)KIT[VU+'/'+k]=PROPRES[k].b64;MAISON[VU]={def:propre(),voix:{fr:voixDe('fr'),en:voixDe('en')},dessin:null};installe(VU);
+// la fin englobe tout ce qui est posé sur la frise, dans les deux langues : rien ne dépasse et aucun son n'est coupé
+function finMini(){let f=0;for(const l of['fr','en']){const m=repere(D,VU,D.phrases.map(p=>dureeVoix(p,l))),z=m.st.at(-1)[1],q=T=>{const[a,b]=m.st[borne(T[0],1,m.st.length)-1];return mix(a,b,T[1])+(T[2]||0)},v=(T,d)=>{if(T)f=Math.max(f,q(T)+d-z)};
+ for(const s of D.sons)v([s.phrase,s.moment=='fin'?1:typeof s.moment=='number'?s.moment:0,s.decalage],dureeSon(s.son));for(const e of D.scene.elements){v(e.de,.5);v(e.a,0);e.etapes.forEach(x=>v(x.t,Math.max(.4,x.trajet||0)))}D.scene.public.forEach(x=>v(x.t,.4))}return Math.min(15,Math.ceil(f*100)/100)}
+let minuteur;function applique(){numerote();D.fin=Math.max(D.fin,finMini());for(const k in PROPRES)KIT[VU+'/'+k]=PROPRES[k].b64;MAISON[VU]={def:propre(),voix:{fr:voixDe('fr'),en:voixDe('en')},dessin:null};installe(VU);
  const neuve=!DEPART.includes(VU);if(neuve){DEPART.splice(Math.max(1,LISTE.findIndex(c=>c.id==VU)),0,VU);range(choix.ordre)}
  for(const l of LANGUES.slice(0,2))METAS[l][VU]=metaDe(l);META=METAS[LG];if(neuve){affiche();titre()}clearTimeout(minuteur);minuteur=setTimeout(()=>mixe().catch(()=>{}),700)}
 let enMix=null;async function mixe(l=LG){while(enMix)await enMix.catch(()=>{});const c=cleSon(l);if(mixee[l]?.cle==c)return mixee[l].buf;
@@ -134,8 +137,9 @@ addEventListener('pointermove',e=>{if(!geste||e.pointerId!=geste.id)return;const
  applique();voir()});
 const finGeste=e=>{if(!geste||e.pointerId!=geste.id)return;const b=geste.bouge;geste=null;if(b){change();fiche()}else voir()};addEventListener('pointerup',finGeste);addEventListener('pointercancel',finGeste);
 // ---------- la frise
-const NOM=128,ech_=()=>Math.max(20,(Math.max(320,$('e-frise').clientWidth-NOM-14)/met().dur)*zoom);
-const tempsA=e=>borne((e.clientX-$('e-lignes').getBoundingClientRect().left-NOM)/ech_(),0,met().dur);
+const NOM=128,BORD=48,ech_=()=>tire?.ech??Math.max(20,(Math.max(320,$('e-frise').clientWidth-NOM-BORD)/met().dur)*zoom);
+const tempsA=e=>borne((e.clientX-$('e-lignes').getBoundingClientRect().left-NOM)/ech_(),0,tire?60:met().dur);
+let tire=null; // ce qu'on déplace dans la frise ; l'échelle ne bouge pas pendant le geste
 function tete(){$('e-t').textContent=`${ici.toFixed(1).replace('.',',')} s sur ${met().dur.toFixed(1).replace('.',',')}`;const x=document.getElementById('e-tete');if(x){x.style.left=NOM+ici*ech_()+'px';if(src){const f=$('e-frise'),p=NOM+ici*ech_();if(p>f.scrollLeft+f.clientWidth-40||p<f.scrollLeft+NOM)f.scrollLeft=p-NOM-40}}}
 function frise(){const m=met(),p=ech_(),on=(k,i)=>sel?.k==k&&sel.i==i?' on':'',px=t=>(t*p).toFixed(1),bl=(cls,a,b,at,tx)=>`<div class="bl ${cls}" style="left:${px(a)}px;width:${Math.max(12,(b-a)*p).toFixed(1)}px" ${at}>${tx}</div>`;
  const pas=p>90?.5:p>38?1:2;let r='';for(let t=0;t<m.dur;t+=pas)r+=`<i style="left:${px(t)}px">${t%1?'':t}</i>`;
@@ -145,22 +149,22 @@ function frise(){const m=met(),p=ech_(),on=(k,i)=>sel?.k==k&&sel.i==i?' on':'',p
  const R=rep();for(let i=D.scene.elements.length-1;i>=0;i--){const o=D.scene.elements[i],a=Math.max(0,debutElement(o,R)),sec=o.quoi=='secousse',b=Math.min(m.dur,sec?a+.45:finElement(o,R));
   h+=`<div class="li"><button class="nom${on('el',i)}" data-ch="${i}">${ech(nomDe(o))}</button><div>${bl('e'+on('el',i),a,Math.max(b,a+.1),`data-f="el" data-i="${i}"`,`<b class="g" data-bord="de"></b>${sec?'':'<b class="d" data-bord="a"></b>'}`)}${chrono(o.etapes,R).map((x,n)=>n||x.x.t?`<div class="kf${sel?.k=='el'&&sel.i==i&&etatIci(o).i==x.i?' on':''}" style="left:${px(Math.max(0,x.t))}px" data-f="kf" data-i="${i}" data-n="${x.i}" title="Étape"></div>`:'').join('')}</div></div>`}
  const P=chrono(D.scene.public,R);h+=`<div class="li"><span class="nom">Public</span><div>${P.map((x,j)=>bl('u'+(x.x.n<.3?' calme':'')+on('public',x.i),Math.max(0,x.t),P[j+1]?.t??m.dur,`data-f="public" data-i="${x.i}"`,x.x.n<.3?'calme':x.x.n<.8?'content':'déchaîné')).join('')}</div></div>`;
- const f=$('e-frise'),y=f.scrollTop,z=f.scrollLeft;$('e-lignes').style.width=NOM+m.dur*p+14+'px';$('e-lignes').innerHTML=h+`<div id="e-fin" data-f="fin" style="left:${NOM+m.dur*p}px" title="Fin de la règle"></div><div id="e-tete"></div>`;f.scrollTop=y;f.scrollLeft=z;tete()}
-let tire=null;$('e-lignes').addEventListener('pointerdown',e=>{if(e.button)return;const c=e.target.closest('[data-ch]');if(c)return;const b=e.target.closest('[data-f]'),R=rep();document.activeElement?.blur?.();
- if(!b){if(e.target.closest('.nom'))return;e.preventDefault();if(src)arrete();tire={id:e.pointerId,k:'tete'};va(tempsA(e));if(!e.target.closest('[data-regle]')&&sel)choisis(null);return}
- e.preventDefault();if(src){arrete();voir()}const k=b.dataset.f,i=+b.dataset.i,t0=tempsA(e);let L;tire={id:e.pointerId,k,i,t0,bouge:false};
+ const f=$('e-frise'),y=f.scrollTop,z=f.scrollLeft;$('e-lignes').style.width=NOM+m.dur*p+BORD+'px';$('e-lignes').innerHTML=h+`<div id="e-fin" data-f="fin" style="left:${NOM+m.dur*p}px" title="Fin de la règle"></div><div id="e-tete"></div>`;f.scrollTop=y;f.scrollLeft=z;tete()}
+$('e-lignes').addEventListener('pointerdown',e=>{if(e.button)return;const c=e.target.closest('[data-ch]');if(c)return;const b=e.target.closest('[data-f]'),R=rep();document.activeElement?.blur?.();
+ if(!b){if(e.target.closest('.nom'))return;e.preventDefault();if(src)arrete();tire={id:e.pointerId,k:'tete',ech:ech_()};va(tempsA(e));if(!e.target.closest('[data-regle]')&&sel)choisis(null);return}
+ e.preventDefault();if(src){arrete();voir()}const k=b.dataset.f,i=+b.dataset.i,t0=tempsA(e);let L;tire={id:e.pointerId,k,i,t0,bouge:false,ech:ech_(),fin:D.fin};
  if(k=='fin'){tire.v=D.fin;return}if(k=='phrase'){tire.v=i?D.phrases[i-1].pause:D.debut;L='phrase'}if(k=='son'){tire.v=tSon(D.sons[i]);L='son'}if(k=='public'){tire.v=D.scene.public[i].t?instant(D.scene.public[i].t):null;L='public'}
  if(k=='kf'){const o=D.scene.elements[i];tire.n=+b.dataset.n;tire.v=instant(o.etapes[tire.n].t);L='el';sel={k:'el',i};va(tire.v)}
  if(k=='el'){const o=D.scene.elements[i];tire.bord=e.target.dataset.bord;tire.de=o.de?instant(o.de):0;tire.a=o.a?instant(o.a):met().dur;tire.et=o.etapes.map(x=>x.t?instant(x.t):null);L='el';if(!tire.bord&&(ici<tire.de||ici>=tire.a))va(tire.de+(o.de?DUREES[o.entree]||0:0)+.01)}
  choisis(L,i)});
-addEventListener('pointermove',e=>{if(!tire||e.pointerId!=tire.id)return;const{k,i,t0,v}=tire,t=tempsA(e),d=t-t0;if(k=='tete')return va(t);if(!tire.bouge&&Math.abs(d)*ech_()<4)return;tire.bouge=true;const dur=met().dur;
+addEventListener('pointermove',e=>{if(!tire||e.pointerId!=tire.id)return;const{k,i,t0,v}=tire,t=tempsA(e),d=t-t0;if(k=='tete')return va(t);if(!tire.bouge&&Math.abs(d)*ech_()<4)return;tire.bouge=true;D.fin=tire.fin;const dur=met().dur;
  if(k=='fin'){D.fin=arr(borne(v+d,0,15))}else if(k=='phrase'){const x=arr(borne(v+d,0,10));if(i)D.phrases[i-1].pause=x;else D.debut=x}
  else if(k=='son')poseSon(D.sons[i],aimant(v+d));else if(k=='public'){if(v!=null)D.scene.public[i].t=ancre(borne(aimant(v+d),0,dur-.1))}
  else if(k=='kf'){const o=D.scene.elements[i];o.etapes[tire.n].t=ancre(borne(aimant(v+d),.05,dur-.1))}
  else{const o=D.scene.elements[i],{bord,de,a,et}=tire;if(bord=='de'){const x=aimant(borne(de+d,0,a-.2));if(x<.05)delete o.de;else o.de=ancre(x)}else if(bord=='a'){const x=aimant(borne(a+d,de+.2,dur));if(x>dur-.06)delete o.a;else o.a=ancre(x)}
   else{const x=aimant(de+d),q=x-de;if(o.de)o.de=ancre(borne(x,.05,dur-.2));if(o.a)o.a=ancre(borne(a+q,.2,dur));o.etapes.forEach((s,j)=>{if(et[j]!=null)s.t=ancre(borne(et[j]+q,.05,dur-.1))})}}
  applique();voir();frise()});
-const finTire=e=>{if(!tire||e.pointerId!=tire.id)return;const b=tire.bouge;tire=null;if(b){change();fiche()}};addEventListener('pointerup',finTire);addEventListener('pointercancel',finTire);
+const finTire=e=>{if(!tire||e.pointerId!=tire.id)return;const b=tire.bouge,auBout=tire.k=='fin'&&D.fin<=finMini()+.01;tire=null;if(b)dit(auBout?'La fin s’arrête au dernier élément posé sur la frise.':'');if(b){change();fiche()}};addEventListener('pointerup',finTire);addEventListener('pointercancel',finTire);
 $('e-lignes').addEventListener('click',e=>{const c=e.target.closest('[data-ch]');if(!c)return;const o=D.scene.elements[+c.dataset.ch],R=rep(),de=debutElement(o,R),a=finElement(o,R);if(ici<de||ici>=a)va(de+(DUREES[o.entree]||0)+.01);choisis('el',+c.dataset.ch)});
 // ---------- la fiche de droite
 const opt=(l,v)=>Object.entries(l).map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${ech(n)}</option>`).join(''),champ=(n,h)=>`<label class="champ">${n}${h}</label>`,liste=(n,c,l,v)=>champ(n,`<select data-in="${c}">${opt(l,v)}</select>`),texte=(n,c,v,max,ph='')=>champ(n,`<input type="text" data-in="${c}" value="${ech(v)}" maxlength="${max}" placeholder="${ech(ph)}">`);
@@ -286,7 +290,8 @@ document.addEventListener('keydown',e=>{if(!document.body.classList.contains('ed
  else if(k.startsWith('arrow')&&x.type!='range'){const p=e.shiftKey?40:10,v={arrowleft:[-p,0],arrowright:[p,0],arrowup:[0,-p],arrowdown:[0,p]}[k];e.preventDefault();if(sel?.k=='el'){const s=stable(choisi());s.x+=v[0];s.y+=v[1];change()}else if(v[0])va(ici+Math.sign(v[0])*(e.shiftKey?.5:1/12)+.001)}});
 $('e-zoom').oninput=e=>{zoom=+e.target.value;frise()};$('e-st').onchange=e=>{choix.st=e.target.checked?LG:'non';voir()};
 $('e-lg').onchange=e=>{arrete();choix.langue=e.target.value;affiche();titre();charge();choix.st=$('e-st').checked?LG:'non';applique();change();fiche()};
-new ResizeObserver(()=>{if(D&&document.body.classList.contains('edition')){flou();frise();poignee()}}).observe($('e-frise'));new ResizeObserver(()=>{if(D&&document.body.classList.contains('edition'))poignee()}).observe($('ecran'));
+// au prochain affichage, pour ne pas changer la taille pendant qu'on la mesure
+const surTaille=(x,f)=>new ResizeObserver(()=>requestAnimationFrame(()=>{if(D&&document.body.classList.contains('edition'))f()})).observe(x);surTaille($('e-frise'),()=>{flou();frise();poignee()});surTaille($('ecran'),poignee);
 addEventListener('beforeunload',()=>{if(D)range_('readwrite',s=>s.put({D,V,PROPRES},'brouillon')).catch(()=>{})});
 // ---------- départ : le brouillon de la dernière fois, sinon l'exemple
 (async()=>{let b=null;try{b=await range_('readonly',s=>s.get('brouillon'))}catch{}

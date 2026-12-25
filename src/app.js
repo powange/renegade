@@ -31,7 +31,7 @@ function sousTitre(id,t){const l=LANGUES.indexOf(choix.st);if(l<0)return'';const
  if(s.length>78){const[u,v]=coupeEn2(s,1);s=t<a+(b-a)*u.length/s.length?u:v??s}
  const ls=s.length>40?coupeEn2(s,0):[s];
  return ls.map((x,i)=>`<text x="720" y="${1012-(ls.length-1-i)*62}" font-size="${Math.min(54,2350/x.length)}" text-anchor="middle" class="l" fill="#fff8e8" stroke="#1d1613" stroke-width="13" stroke-linejoin="round" paint-order="stroke">${echappe(x)}</text>`).join('')}
-const flou=()=>{dessin.style.filter=`blur(${(dessin.clientWidth*.0009).toFixed(2)}px) saturate(.9)`};const ro=new ResizeObserver(flou);ro.observe(ecran);
+const flou=()=>{dessin.style.filter=`blur(${(dessin.clientWidth*.0009).toFixed(2)}px) saturate(.9)`};const ro=new ResizeObserver(()=>requestAnimationFrame(flou));ro.observe(ecran);
 // ---------- choix des règles (gardés d'une fois sur l'autre)
 let choix={};try{choix=JSON.parse(localStorage.getItem('renegade-regles'))||{}}catch{}
 // ---------- langue : la voix, les textes dessinés et cet écran
