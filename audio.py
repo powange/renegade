@@ -16,9 +16,10 @@ def voix(f):
     if f not in VOIX:v=rd(f);VOIX[f]=v/abs(v).max()
     return VOIX[f]
 # pauses : (moment dans la voix, durée ajoutée, nom, largeur de recherche du creux ; .2 par défaut, à réduire si le creux trouvé tombe au milieu d'un mot). fx : (nom de pause ou moment de voix, décalage, son, volume)
+# rempl : (début, fin, phrase) remplace ce passage par voix/<phrase>.wav ; les autres moments restent ceux de la voix d'origine et sont recalés tout seuls.
 # rep : autres repères (moments de voix) transmis à l'animation. musique : (mesure début, fin, calage, fondu entrée, fondu sortie)
 CLIPS=[
- dict(id='intro',voix='voix-C-seule.wav',a=0,b=18.40,pre=3.6,post=1.5,
+ dict(id='intro',voix='voix-C-seule.wav',a=0,b=18.40,pre=3.6,post=1.5,rempl=[(1.9,3.72,'n1')],
   pauses=[(6.45,.35,'scene'),(7.6,.3,'trick'),(10.2,.15,'impress'),(11.85,.85,'biere'),(12.7,.55,'rate')],
   rep=dict(bonsoir=.11,bienvenue=1.96,principe=3.77,montez=5.3,presente=6.6,reussi=7.83,public=8.8,gagnez=10.3,encore=13.0,essais=13.86,dignite=16.13,rembourse=17.1,ticket=18.3),
   fx=[('scene',-.12,S.steps(),.42),('trick',0,S.whistle(500,1500,.22),.3),('trick',.2,S.whistle(1500,600,.22),.3),('impress',-.02,S.sparkle(),.3),
@@ -30,7 +31,7 @@ CLIPS=[
   fx=[('attention',-.75,S.boing(150,.4),.3),('next',0,S.whistle(1700,350,.42,curve=1.4),.38),('next',.42,S.crash(),.42),('sourit',-.02,S.sparkle(),.4),('salue',0,S.whistle(700,380,.2),.3),
       ('quitte',-.05,S.feet(),.5),('quitte',.25,S.whoosh(),.35),('definitif',.17,S.slam(),.7)],
   mus=[(11,12,'attention',.01,.35)]),
- dict(id='photo',voix='voix-C-seule.wav',a=26.77,b=31.45,pre=1.1,post=1.7,
+ dict(id='photo',voix='voix-C-seule.wav',a=26.77,b=31.45,pre=1.1,post=1.7,rempl=[(28.98,31.43,'n2')],
   pauses=[(28.19,.75,'photo',.015),(28.85,.8,'video')],
   rep=dict(enfin=27.0,passe=29.05,reste=30.41,cadenas=31.38),
   fx=[('photo',.03,S.flash(),.9),('video',.03,S.flash(),.75),('video',.3,S.boing(170,.4),.3),('passe',.55,S.whoosh(.5),.3),('cadenas',.05,S.lock(),.65)],mus=[]),
@@ -70,6 +71,11 @@ _ref=voix('voix-C-seule.wav');NIV=np.sqrt((_ref[abs(_ref)>.03]**2).mean())
 def phrase(k): # silences de bord coupés, même niveau que la voix de référence
     v=rd(f'voix/{k}.wav');e=np.sqrt(np.convolve(v**2,np.ones(441)/441,'same'));i=np.where(e>.06*np.percentile(e,97))[0];v=v[max(0,i[0]-700):i[-1]+1800].copy()
     v*=NIV/np.sqrt((v[abs(v)>.03*abs(v).max()]**2).mean());v[:400]*=np.linspace(0,1,400);v[-900:]*=np.linspace(1,0,900);return np.clip(v,-1.1,1.1)
+def remplace(v,l):
+    pts=[(0,0)];parts=[];p=0;n=0
+    for a,b,k in l:
+        x=phrase(k)*abs(v).max();y=v[int(p*SR):int(a*SR)];parts+=[y,x];n+=len(y);pts.append((a,n/SR));n+=len(x);pts.append((b,n/SR));p=b
+    pts.append((len(v)/SR,(n+len(v)-int(p*SR))/SR));return np.concatenate(parts+[v[int(p*SR):]]),lambda t:float(np.interp(t,*zip(*pts)))
 meta={}
 for q,c in enumerate(CLIPS):
   if 'segs' in c:
@@ -78,7 +84,8 @@ for q,c in enumerate(CLIPS):
         x=phrase(k);ev[k]=t;t+=len(x)/SR;ev[k+'f']=t;t+=g;parts+=[x,np.zeros(int(g*SR))]
     w=np.concatenate(parts)
   else:
-    v=voix(c['voix']);h=int(.02*SR);rms=np.sqrt(np.convolve(v**2,np.ones(h)/h,'same'));cuts=[]
+    v,ou=remplace(voix(c['voix']),c.get('rempl',[]));c|=dict(a=ou(c['a']),b=ou(c['b']),pauses=[(ou(p[0]),*p[1:]) for p in c['pauses']],rep={n:ou(t) for n,t in c['rep'].items()})
+    h=int(.02*SR);rms=np.sqrt(np.convolve(v**2,np.ones(h)/h,'same'));cuts=[]
     for t,g,n,*l in c['pauses']:
         l=l[0] if l else .2;a,b=int((t-l)*SR),int((t+l)*SR);i=a+rms[a:b].argmin();cuts.append((i,g,n))
     A,B=int(c['a']*SR),int(c['b']*SR)

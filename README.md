@@ -69,7 +69,7 @@ Touches pendant le film : espace = pause, flèches = séquence précédente ou s
 - Dans `src/liste.js`, `option:1` éteint une règle au départ. `mineur:1` la retire quand « Interdit aux enfants » est coché. L'ordre de `LISTE` est l'ordre de départ du film ; chacun peut le changer à l'écran (flèches ou glisser), sauf l'accueil et « Place au jeu ». Une phrase ne doit donc pas supposer quelle règle précède.
 - Après les vêtements ou la roue, le film rappelle que les mineurs n'enlèvent aucun vêtement (séquence `mineurs`), sauf si « Précision pour les mineurs » est décochée ou si « Interdit aux enfants » est coché. Aucun personnage mineur n'apparaît dans ces séquences : à garder ainsi.
 - `node test.js` dessine toutes les images de toutes les séquences et signale les erreurs.
-- `voix/voix.py` enregistre de nouvelles phrases avec la même voix.
+- `voix/voix.py` enregistre de nouvelles phrases avec la même voix. Écrire « Rènigueïde » dans le texte à lire pour obtenir « Renegade » à l'anglaise.
 
 ## Origine des contenus
 
