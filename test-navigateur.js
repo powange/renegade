@@ -14,6 +14,8 @@ setTimeout(()=>{erreurs.push('trop long : le navigateur ne répond pas');fin(1)}
  const prete=async()=>{for(let i=0;i<150;i++){await dors(200);if(await evalue("!!document.getElementById('play')&&!document.getElementById('play').disabled"))return}erreurs.push('la page ne finit pas de charger')};
  const texte=i=>evalue(`document.getElementById('${i}').textContent`);
  await prete();console.log('fr :',await texte('aide'));
+ if(await evalue("!!document.getElementById('ed')")){ // éditeur : l'exemple s'ouvre, puis se joue dans le film
+  await dors(1500);if(+await evalue("document.querySelectorAll('.bl.p:not(.sans)').length")<3)erreurs.push("l'exemple de l'éditeur ne s'ouvre pas");await evalue("document.querySelector('#e-haut [data-act=film]').click()");await dors(2500);ids.push('ma-regle-en-cours');await evalue("document.getElementById('r-ma-regle-en-cours')?.click()")}
  for(const id of ids){if(!await evalue(`!!document.querySelector('[data-r="${id}"]:not([hidden])')`)){erreurs.push(id+' : absente de la liste');continue}
   const avant=await texte('aide');await evalue(`document.getElementById('r-${id}').click()`);console.log(id,':',avant,'->',await texte('aide'));
   await evalue(`document.querySelector('[data-voir="${id}"]').click()`);await dors(2500);const vu=await evalue("document.body.classList.contains('joue')&&document.getElementById('dessin').innerHTML.length+'|'+document.getElementById('barre').style.width");if(!vu||+vu.split('|')[0]<2000)erreurs.push(id+' : rien ne se dessine pendant la lecture');else console.log(id,': lecture',vu);await evalue("document.getElementById('stop').click()")}

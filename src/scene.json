@@ -1,0 +1,16 @@
+{
+ "personnages": {"host": "Le présentateur", "lea": "Léa", "tom": "Tom", "zoe": "Zoé", "max": "Max", "compose": "À composer"},
+ "gestes": {"debout": "Debout", "hanches": "Mains sur les hanches", "presente": "Présente", "montre": "Montre du doigt", "leve-doigt": "Doigt levé", "salue": "Fait coucou", "bras": "Bras en l’air", "applaudit": "Applaudit", "jongle3": "Jongle à 3 balles", "jongle5": "Jongle à 5 balles", "jongle7": "Jongle à 7 balles", "massues": "Jongle aux massues", "anneaux": "Jongle aux anneaux", "une-balle": "Une seule balle", "rate": "Fait tomber ses balles", "essaie": "Essaie et rate", "biere": "Lève une bière", "soda": "Lève un soda", "eau": "Lève un verre d’eau", "boit": "Boit", "micro": "Parle au micro", "reverence": "Fait la révérence", "danse": "Danse", "saute": "Saute sur place", "marche": "Marche sur place", "hausse": "Hausse les épaules", "penaud": "Tout penaud", "crie": "Mains en porte-voix", "yeux": "Se cache les yeux", "libre": "Pose libre"},
+ "visages": {"parle": "Parle avec la voix", "happy": "Ravi", "smile": "Souriant", "wink": "Clin d’œil", "shout": "Crie", "sing": "Chante", "smug": "Fier", "bored": "Blasé", "worry": "Inquiet", "sad": "Triste", "closed": "Yeux fermés"},
+ "tient": {"rien": "Rien", "balle": "Une balle", "massue": "Une massue", "biere": "Une bière", "soda": "Un soda", "eau": "Un verre d’eau", "micro": "Un micro", "ballon": "Un ballon", "nounours": "Un nounours", "telephone": "Un téléphone"},
+ "assis": {"attend": "Attend", "applaudit": "Applaudit", "bras": "Bras en l’air", "saute": "Saute de joie", "dort": "Dort"},
+ "objets": {"biere": "Bière", "soda": "Soda", "eau": "Verre d’eau", "caisse": "Caisse de bières", "balle": "Balle", "massue": "Massue", "anneau": "Anneau", "diabolo": "Diabolo", "micro": "Micro", "telephone": "Téléphone", "appareil": "Appareil photo", "horloge": "Horloge", "cadeau": "Cadeau", "ballon": "Ballon", "nounours": "Nounours", "tshirt": "T-shirt", "pantalon": "Pantalon", "chaussures": "Chaussures", "lunettes": "Lunettes", "etoile": "Étoile", "coeur": "Cœur", "fleche": "Flèche", "cadenas": "Cadenas", "poids": "Poids de 100 kg", "interdit": "Panneau interdit"},
+ "effets": {"etoiles": "Étoiles", "confettis": "Confettis", "rayons": "Rayons de lumière", "notes": "Notes de musique", "zzz": "Zzz", "gouttes": "Gouttes de sueur", "secousse": "L’image tremble", "nuit": "La nuit tombe"},
+ "textes": {"explosion": "Explosion", "tampon": "Tampon", "pancarte": "Pancarte", "bulle": "Bulle", "titre": "Titre", "simple": "Texte seul"},
+ "mouvements": {"fixe": "Ne bouge pas", "balance": "Se balance", "flotte": "Flotte", "saute": "Rebondit", "tourne": "Tourne", "tremble": "Tremble", "bat": "Bat comme un cœur"},
+ "allures": {"marche": "En marchant", "glisse": "En glissant", "saut": "D’un bond", "pirouette": "En pirouette"},
+ "passages": {"rien": "D’un coup", "surgit": "Surgit", "fondu": "En fondu", "gauche": "Par la gauche", "droite": "Par la droite", "haut": "Par le haut", "bas": "Par le bas"},
+ "coiffures": {"balls": "Trois boules", "bun": "Chignon", "bob": "Carré", "cap": "Casquette", "spikes": "En pétard", "none": "Chauve"},
+ "peaux": {"clair": ["#ead9ba", "#cf8a72"], "mat": ["#c9ad84", "#a98a62"], "fonce": ["#8f7050", "#6f5238"]},
+ "couleurs": ["red", "must", "white", "teal", "dteal", "wood", "ink"]
+}

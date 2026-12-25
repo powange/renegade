@@ -42,7 +42,7 @@ $('a-piste').addEventListener('click',e=>{if(e.target.closest('button')||!META[V
 let marque=null,enCours=false;
 async function vois(){if(enCours)return;enCours=true;try{const x=await fetch('/regle?marque='+encodeURIComponent(marque??''));if(!x.ok)throw Error(await x.text());const r=await x.json();signale('serveur','');
   if(r.marque!=marque&&!micro){marque=r.marque;prises=r.prises||{};signale('fichier',(r.erreurs||[]).join('\n'));if(r.regle){const etait=!!src;arrete();const m={def:r.regle,voix:r.voix};Object.assign(KIT,r.kit);
-    try{m.dessin=eval('(()=>{'+r.dessin+'\nreturn dessine})()');signale('dessin','')}catch(e){m.dessin=MAISON[VU]?.dessin??(()=>'');const l=e instanceof SyntaxError?await faute(r.dessin):0;signale('dessin',l?`dessin.js, ligne ${l} : ${e.message}`:ou(e))}
+    try{m.dessin=r.dessin==null?null:eval('(()=>{'+r.dessin+'\nreturn dessine})()');signale('dessin','')}catch(e){m.dessin=MAISON[VU]?.dessin??(()=>'');const l=e instanceof SyntaxError?await faute(r.dessin):0;signale('dessin',l?`dessin.js, ligne ${l} : ${e.message}`:ou(e))}
     for(const k in KIT)if(k.startsWith(VU+'/')&&!(k in r.kit))delete KIT[k];
     MAISON[VU]=m;signale('son','');installe(VU);if(!DEPART.includes(VU)){DEPART.splice(LISTE.findIndex(c=>c.id==VU),0,VU);range(choix.ordre)}await pret;await Promise.all(['fr','en'].map(l=>parLangue[l]?.then(s=>prepare(VU,l,s))));affiche();
     const manque=(m.voix[LG]||[]).flatMap((v,i)=>v?[]:[i+1]);signale('voix',!META[VU]?'':manque.length?`Voix à faire (${LG=='fr'?'français':'anglais'}) : phrase ${manque.join(', ')}. En attendant, l’aperçu est sans voix et sa durée est estimée.\nEnregistre-toi au micro ci-dessous, ou lance  python3 kit.py voix ${VU}${LG=='en'?' --langue en':''}`:'');

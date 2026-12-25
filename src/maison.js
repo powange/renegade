@@ -1,4 +1,4 @@
-// Règles maison (dossier regles/) : build.py remplit MAISON (regle.json, dessin.js, voix) et KIT (les sons utilisés).
+// Règles maison (dossier regles/) : build.py remplit MAISON (regle.json, dessin.js ou « scene », voix) et KIT (les sons utilisés).
 // Le son est mélangé ici, dans le navigateur, avec le même traitement que audio.py : une phrase ou un volume changé s'entend tout de suite.
 let surErreur=(id,e)=>console.error('Règle '+id,e); // l'atelier et test.js s'y branchent
 // repères provisoires, d'après la longueur des phrases : remplacés par les vrais quand le son est prêt
@@ -10,7 +10,7 @@ function installe(id){const m=MAISON[id],d=m.def;
  for(const k in d.textes||{})DESSINS[k]=d.textes[k];
  for(const l in METAS)if(m.voix[l]?.length)METAS[l][id]=estime(d,id,l);else delete METAS[l][id];
  DRAW[id]=(t,{e,dur,talk})=>{const q=(n,f)=>{if(!(`p${n}` in e))throw Error(`la phrase ${n} n'existe pas (il y en a ${d.phrases.length})`);return e[`p${n}`+f]},debut=n=>q(n,''),fin=n=>q(n,'f');
-  try{return m.dessin(t,{debut,fin,dans:(n,u)=>mix(debut(n),fin(n),u),dur,parle:talk})}catch(err){surErreur(id,err);return''}};
+  try{return(m.dessin||((t,r)=>dessineScene(d.scene,t,r)))(t,{debut,fin,dans:(n,u)=>mix(debut(n),fin(n),u),dur,parle:talk})}catch(err){surErreur(id,err);return''}};
  const par=(x,mot)=>x+(d.auteur?` (${mot} ${d.auteur})`:''),c={id,nom:d.nom.fr,desc:par(d.description.fr,'par'),en:[d.nom.en||d.nom.fr,par(d.description.en||d.description.fr,'by')],option:1,maison:1,mineur:d.mineur,vignette:d.vignette??1.5};
  const la=LISTE.findIndex(c=>c.id==id),apres=LISTE.findIndex(c=>c.id==d.apres);if(la>=0)LISTE[la]=c;else LISTE.splice(apres<0?LISTE.length-1:apres+1,0,c)}
 Object.keys(MAISON).forEach(installe);

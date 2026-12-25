@@ -1,0 +1,305 @@
+{
+ "nom": {
+  "fr": "On applaudit chaque passage",
+  "en": "Clap for everyone"
+ },
+ "description": {
+  "fr": "Même quand on dormait",
+  "en": "Even if you were asleep"
+ },
+ "apres": "canape",
+ "vignette": 2.5,
+ "debut": 1,
+ "fin": 1.8,
+ "phrases": [
+  {
+   "fr": "Voici une règle maison !",
+   "en": "Here is a house rule!",
+   "es": "¡Aquí va una regla de la casa!",
+   "pause": 0.6
+  },
+  {
+   "fr": "Quand quelqu'un monte sur scène, tout le monde applaudit !",
+   "en": "When someone gets up on stage, everybody claps!",
+   "es": "Cuando alguien sube al escenario, ¡todo el mundo aplaude!",
+   "pause": 1.1
+  },
+  {
+   "fr": "Même votre voisin qui dort !",
+   "en": "Even your neighbour who is asleep!",
+   "es": "¡Incluso tu vecino dormido!"
+  }
+ ],
+ "sons": [
+  {
+   "son": "monte",
+   "phrase": 1,
+   "moment": "debut",
+   "decalage": -0.6,
+   "volume": 0.3
+  },
+  {
+   "son": "claque",
+   "phrase": 1,
+   "moment": "fin",
+   "decalage": 0.05,
+   "volume": 0.5
+  },
+  {
+   "son": "pas",
+   "phrase": 2,
+   "moment": "debut",
+   "decalage": 0.1,
+   "volume": 0.4
+  },
+  {
+   "son": "applaudir",
+   "phrase": 2,
+   "moment": 0.65,
+   "volume": 0.35
+  },
+  {
+   "son": "boing",
+   "phrase": 3,
+   "moment": "fin",
+   "decalage": 0.05,
+   "volume": 0.5
+  },
+  {
+   "son": "applaudir",
+   "phrase": 3,
+   "moment": "fin",
+   "decalage": 0.4,
+   "volume": 0.3
+  }
+ ],
+ "scene": {
+  "lumiere": 620,
+  "fin": [
+   690,
+   600
+  ],
+  "public": [
+   {
+    "n": 0
+   },
+   {
+    "t": [
+     2,
+     0.65,
+     0
+    ],
+    "n": 1
+   },
+   {
+    "t": [
+     3,
+     0,
+     0
+    ],
+    "n": 0
+   },
+   {
+    "t": [
+     3,
+     1,
+     0.05
+    ],
+    "n": 1
+   }
+  ],
+  "elements": [
+   {
+    "type": "canape",
+    "assis": [
+     "tom",
+     "rien"
+    ],
+    "etapes": [
+     {
+      "x": 290,
+      "y": 858,
+      "s": 0.9,
+      "geste": "dort",
+      "visage": "smile"
+     },
+     {
+      "t": [
+       3,
+       1,
+       0.05
+      ],
+      "x": 290,
+      "y": 858,
+      "s": 0.9,
+      "geste": "saute",
+      "visage": "happy"
+     }
+    ]
+   },
+   {
+    "type": "effet",
+    "quoi": "zzz",
+    "a": [
+     3,
+     1,
+     0.05
+    ],
+    "sortie": "rien",
+    "etapes": [
+     {
+      "x": 385,
+      "y": 520,
+      "s": 1
+     }
+    ]
+   },
+   {
+    "type": "perso",
+    "quoi": "lea",
+    "de": [
+     2,
+     0,
+     0.1
+    ],
+    "entree": "gauche",
+    "etapes": [
+     {
+      "x": 690,
+      "y": 852,
+      "s": 1.05,
+      "geste": "jongle3",
+      "visage": "smile"
+     },
+     {
+      "t": [
+       2,
+       0.65,
+       0
+      ],
+      "x": 690,
+      "y": 852,
+      "s": 1.05,
+      "geste": "jongle5",
+      "visage": "happy"
+     }
+    ]
+   },
+   {
+    "type": "effet",
+    "quoi": "etoiles",
+    "de": [
+     2,
+     0.65,
+     0
+    ],
+    "a": [
+     2,
+     1,
+     0.5
+    ],
+    "etapes": [
+     {
+      "x": 690,
+      "y": 440,
+      "s": 1
+     }
+    ]
+   },
+   {
+    "type": "perso",
+    "quoi": "host",
+    "etapes": [
+     {
+      "x": 1165,
+      "y": 852,
+      "s": 1.03,
+      "geste": "presente",
+      "visage": "parle"
+     },
+     {
+      "t": [
+       3,
+       1,
+       0.05
+      ],
+      "x": 1165,
+      "y": 852,
+      "s": 1.03,
+      "geste": "applaudit",
+      "visage": "wink"
+     }
+    ]
+   },
+   {
+    "type": "texte",
+    "quoi": "tampon",
+    "de": [
+     1,
+     1,
+     0.05
+    ],
+    "a": [
+     2,
+     0,
+     0.1
+    ],
+    "entree": "surgit",
+    "sortie": "fondu",
+    "devant": 1,
+    "texte": {
+     "fr": "RÈGLE MAISON",
+     "en": "HOUSE RULE"
+    },
+    "etapes": [
+     {
+      "x": 640,
+      "y": 300,
+      "s": 0.72,
+      "r": -9
+     }
+    ]
+   },
+   {
+    "type": "effet",
+    "quoi": "secousse",
+    "de": [
+     1,
+     1,
+     0.05
+    ],
+    "etapes": [
+     {
+      "x": 720,
+      "y": 540,
+      "s": 1
+     }
+    ]
+   },
+   {
+    "type": "texte",
+    "quoi": "explosion",
+    "de": [
+     3,
+     1,
+     0.05
+    ],
+    "entree": "surgit",
+    "devant": 1,
+    "texte": {
+     "fr": "CLAP CLAP !",
+     "en": "CLAP CLAP!"
+    },
+    "etapes": [
+     {
+      "x": 690,
+      "y": 300,
+      "s": 0.8,
+      "r": -5,
+      "geste": "balance"
+     }
+    ]
+   }
+  ]
+ }
+}
