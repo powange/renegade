@@ -5,14 +5,9 @@ services:
     pull_policy: build
     container_name: renegade
     restart: unless-stopped
-    # aucun port publié : nginx joint le conteneur par le réseau Docker, sur http://renegade:80
-    expose:
-      - "80"
-    networks:
-      - nginx
+    # aucun port publié : nginx joint le conteneur par le réseau proxy-network, sur http://renegade:80
 
 networks:
-  nginx:
+  default:
     external: true
-    # nom du réseau Docker de nginx, à donner dans les variables de la stack
-    name: ${NGINX_NETWORK:?indiquer le nom du réseau Docker de nginx}
+    name: proxy-network

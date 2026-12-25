@@ -9,12 +9,11 @@ Tout tient dans une seule page web : aucun service externe, aucun cookie, aucune
 1. **Stacks → Add stack → Repository**
 2. Repository URL : `https://github.com/powange/renegade`, référence `refs/heads/main`, fichier `docker-compose.yml`
 3. Seulement si le dépôt devient privé : activer **Authentication**, avec un jeton GitHub qui a le droit de lecture sur ce dépôt (*Contents: read*)
-4. Variable d'environnement `NGINX_NETWORK` : le nom du réseau Docker de ton nginx, tel qu'affiché dans **Networks**
-5. **Deploy the stack**
+4. **Deploy the stack**
 
 Portainer construit l'image lui-même à partir du dépôt. Pour mettre à jour : **Pull and redeploy**.
 
-Aucun port n'est publié sur le serveur. Le conteneur rejoint le réseau de nginx, qui le joint à l'adresse `http://renegade:80`.
+Aucun port n'est publié sur le serveur. Le conteneur rejoint le réseau Docker `proxy-network`, déjà utilisé par nginx, qui le joint à l'adresse `http://renegade:80`.
 
 Avec Nginx Proxy Manager : *Forward Hostname* `renegade`, *Forward Port* `80`. Avec une configuration nginx écrite à la main :
 
