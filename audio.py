@@ -15,7 +15,7 @@ VOIX={}
 def voix(f):
     if f not in VOIX:v=rd(f);VOIX[f]=v/abs(v).max()
     return VOIX[f]
-# pauses : (moment dans la voix, durée ajoutée, nom). fx : (nom de pause ou moment de voix, décalage, son, volume)
+# pauses : (moment dans la voix, durée ajoutée, nom, largeur de recherche du creux ; .2 par défaut, à réduire si le creux trouvé tombe au milieu d'un mot). fx : (nom de pause ou moment de voix, décalage, son, volume)
 # rep : autres repères (moments de voix) transmis à l'animation. musique : (mesure début, fin, calage, fondu entrée, fondu sortie)
 CLIPS=[
  dict(id='intro',voix='voix-C-seule.wav',a=0,b=18.40,pre=3.6,post=1.5,
@@ -31,9 +31,9 @@ CLIPS=[
       ('quitte',-.05,S.feet(),.5),('quitte',.25,S.whoosh(),.35),('definitif',.17,S.slam(),.7)],
   mus=[(11,12,'attention',.01,.35)]),
  dict(id='photo',voix='voix-C-seule.wav',a=26.77,b=31.45,pre=1.1,post=1.7,
-  pauses=[(28.05,.3,'photo'),(28.85,.5,'video')],
+  pauses=[(28.19,.75,'photo',.015),(28.85,.8,'video')],
   rep=dict(enfin=27.0,passe=29.05,reste=30.41,cadenas=31.38),
-  fx=[('photo',-.03,S.shutter(),.65),('video',0,S.shutter(),.6),('video',.12,S.boing(170,.4),.35),('passe',.55,S.whoosh(.5),.3),('cadenas',.05,S.lock(),.65)],mus=[]),
+  fx=[('photo',.03,S.flash(),.9),('video',.03,S.flash(),.75),('video',.3,S.boing(170,.4),.3),('passe',.55,S.whoosh(.5),.3),('cadenas',.05,S.lock(),.65)],mus=[]),
  dict(id='fin',voix='voix-C-seule.wav',a=31.45,b=38.20,pre=.5,post=7.4,
   pauses=[(33.8,.6,'canape'),(36.5,.75,'ridicule')],
   rep=dict(place=32.39,surtout=34.12,peur=35.12,nous=36.79,venus=37.32,fin=38.15),
@@ -79,15 +79,20 @@ for q,c in enumerate(CLIPS):
     w=np.concatenate(parts)
   else:
     v=voix(c['voix']);h=int(.02*SR);rms=np.sqrt(np.convolve(v**2,np.ones(h)/h,'same'));cuts=[]
-    for t,g,n in c['pauses']:
-        a,b=int((t-.2)*SR),int((t+.2)*SR);i=a+rms[a:b].argmin();cuts.append((i,g,n))
+    for t,g,n,*l in c['pauses']:
+        l=l[0] if l else .2;a,b=int((t-l)*SR),int((t+l)*SR);i=a+rms[a:b].argmin();cuts.append((i,g,n))
     A,B=int(c['a']*SR),int(c['b']*SR)
     at=lambda t:c['pre']+t-c['a']+sum(g for i,g,_ in cuts if i/SR<t)
     ev={n:c['pre']+i/SR-c['a']+sum(x for _,x,_ in cuts[:k]) for k,(i,g,n) in enumerate(cuts)}
     ev|={n:at(t) for n,t in c['rep'].items()}
     parts=[];p=A
-    for i,g,_ in cuts:parts+=[v[p:i],np.zeros(int(g*SR))];p=i
-    w=np.concatenate(parts+[v[p:B]]);f=int(.01*SR);w[:f]*=np.linspace(0,1,f);w[-f:]*=np.linspace(1,0,f)
+    def bord(x,g,d): # bords adoucis : pas de claquement quand la voix ne s'arrête pas tout à fait
+        x=x.copy();n=int(.012*SR)
+        if g:x[:n]*=np.linspace(0,1,n)
+        if d:x[-2*n:]*=np.linspace(1,0,2*n)
+        return x
+    for i,g,_ in cuts:parts+=[bord(v[p:i],p>A,True),np.zeros(int(g*SR))];p=i
+    w=np.concatenate(parts+[bord(v[p:B],p>A,False)]);f=int(.01*SR);w[:f]*=np.linspace(0,1,f);w[-f:]*=np.linspace(1,0,f)
   # durée arrondie à 1/12 s : les séquences s'enchaînent image par image
   dur=np.ceil((c['pre']+len(w)/SR+c['post'])*12)/12;N=int(round(dur*SR));V=np.zeros(N);V[int(c['pre']*SR):int(c['pre']*SR)+len(w)]=w
   lip=[int(np.sqrt((V[int(k*SR/12):int((k+1)*SR/12)]**2).mean())>.055) for k in range(int(round(dur*12)))]

@@ -44,6 +44,11 @@ def balls():
     return norm(seq(o,.8))
 def shutter():
     c=lambda k:bp(R.normal(0,1,int(.05*SR)),1200,7000)*np.exp(-k*T(.05));return norm(seq([(0,c(120)),(.075,c(80)*.8),(.02,thud(300,.05)*.2)],.16))
+def flash(): # vieil appareil à ampoule : déclic, « pouf » de la lampe, grésillement
+    t=T(.75);k=bp(R.normal(0,1,int(.04*SR)),900,6000)*np.exp(-110*T(.04));n=R.normal(0,1,len(t))
+    pouf=norm(bp(n,250,2200))*np.exp(-6*t)+.7*norm(bp(n,2200,7500))*np.exp(-15*t)+.8*np.sin(ph(55+130*np.exp(-22*t)))*np.exp(-10*t)
+    g=np.where(R.random(len(t))<.004,R.uniform(-1,1,len(t)),0);gres=norm(bp(g,2500,7500))*np.exp(-5*t)*.16
+    return norm(seq([(0,norm(k)*.6),(.07,(pouf+gres)*env(len(t),.003,.1))],.85))
 def register():
     k=bp(R.normal(0,1,int(.04*SR)),800,5000)*np.exp(-90*T(.04));return norm(seq([(0,norm(k)*.5),(.05,norm(k)*.6),(.11,bell(1900,.8,5)),(.12,bell(2400,.8,5)*.6)],.9))
 def whoosh(d=.35):
