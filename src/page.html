@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Règles de la Renegade</title>
-<meta name="claude:search" content="Application en français pour lancer un dessin animé qui explique les règles d'une Renegade, le jeu de scène des conventions de jonglerie. On coche les règles de la soirée sur un vieux poste de télévision rouge et gris, puis on appuie sur Play : les séquences s'enchaînent en une seule vidéo rétro avec voix-off et bruitages.">
+<meta name="claude:search" content="Application en français pour lancer un dessin animé qui explique les règles d'une Renegade, le jeu de scène des conventions de jonglerie. On coche les règles de la soirée sur un vieux poste de télévision rouge et gris, puis on appuie sur Play : les séquences s'enchaînent en une seule vidéo rétro avec voix-off et bruitages, en français ou en anglais, avec sous-titres et export en MP4.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>/*FONTS*/
 /*CSS*/</style></head><body>
@@ -8,12 +8,14 @@
 <svg id="ant" viewBox="0 0 220 74" aria-hidden="true"><path d="M110 74L40 6M110 74L186 0" stroke="#2b2623" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="6" r="9" fill="#dcae4f" stroke="#2b2623" stroke-width="5"/><circle cx="186" cy="2" r="9" fill="#dcae4f" stroke="#2b2623" stroke-width="5"/><path d="M70 80a40 34 0 0 1 80 0Z" fill="#5d574e" stroke="#2b2623" stroke-width="6"/></svg>
 <div id="poste">
 <div id="gauche"><div id="cadre"><div id="ecran"><div id="tube"><svg id="dessin" viewBox="0 0 1440 1080" role="img" aria-label="Le film des règles"></svg><canvas id="fx" width="720" height="540"></canvas><canvas id="masque" width="720" height="540"></canvas></div>
-<div id="cmd"><button id="pause">Pause</button><button id="suite">Suivant</button><i><span id="barre"></span></i><button id="stop">Arrêter</button></div></div></div>
+<div id="cmd"><button id="pause" data-mot="pause">Pause</button><button id="suite" data-mot="suite">Suivant</button><i><span id="barre"></span></i><button id="stop" data-mot="stop">Arrêter</button></div></div></div>
 <button id="play" disabled><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 3L23 15L3 27Z" fill="#dcae4f" stroke="#2b2623" stroke-width="4" stroke-linejoin="round"/></svg><span id="mot">Chargement</span></button>
-<p id="aide"></p><!--SITE--></div>
-<div id="regie"><h1>Les règles de ce soir</h1>
+<p id="aide"></p>
+<div id="langues"></div>
+<button id="mp4" disabled data-mot="mp4">Exporter en MP4</button><progress id="avance" max="1" hidden></progress><p id="export" role="status"></p><!--SITE--></div>
+<div id="regie"><h1 data-mot="regles">Les règles de ce soir</h1>
 <ul id="regles"></ul>
-<button id="origine" hidden>Remettre l’ordre de départ</button><p id="dit" role="status"></p></div>
+<button id="origine" data-mot="origine" hidden>Remettre l’ordre de départ</button><p id="dit" role="status"></p></div>
 </div></main>
 <script>
 {

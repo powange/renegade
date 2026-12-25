@@ -2,6 +2,8 @@
 
 Le dessin animé qui explique les règles d'une Renegade, à lancer en début de soirée. On choisit les règles sur un vieux poste de télé, on appuie sur **Play**, et les séquences s'enchaînent en un seul film.
 
+Le film existe en français et en anglais, avec des sous-titres facultatifs en français, anglais ou espagnol. **Exporter en MP4** crée un fichier vidéo avec les réglages choisis (1440 × 1080, 24 images/s, H.264 et AAC, environ 6 Mbit/s).
+
 Tout tient dans une seule page web : aucun service externe, aucun cookie, aucune donnée envoyée. Le choix des règles reste dans le navigateur.
 
 ## Mettre en ligne avec Portainer
@@ -52,6 +54,8 @@ Le site propose un lien pour télécharger `Regles-Renegade.html`. Ce fichier s'
 
 Touches pendant le film : espace = pause, flèches = séquence précédente ou suivante, Échap = arrêter.
 
+L'export MP4 se fait dans le navigateur, sans rien envoyer, et marche aussi avec cette version. Il demande un navigateur qui sait encoder en H.264 (Chrome, Edge ou Safari à jour, sur un ordinateur) et prend à peu près la durée du film.
+
 ## Modifier
 
 | Fichier | Rôle |
@@ -60,16 +64,19 @@ Touches pendant le film : espace = pause, flèches = séquence précédente ou s
 | `src/clips.js` | l'animation de chaque séquence |
 | `src/scenes.js`, `src/rig.js` | décor, accessoires, personnages |
 | `src/app.js`, `src/app.css`, `src/page.html` | l'écran de choix et le lecteur |
+| `src/export.js`, `lib/` | l'export MP4 |
+| `src/textes.json` | toutes les phrases en français, anglais et espagnol (sous-titres) |
 | `audio.py`, `sfx.py` | le montage du son et les bruitages |
-| `voix/` | les phrases enregistrées ; textes dans `voix/textes.json` |
+| `voix/` | les phrases enregistrées (anglais dans `voix/en/`) ; textes lus par la voix dans `textes.json` |
 
 - Changer un dessin ou l'écran : modifier `src/`, puis `python3 build.py` (Python seul, sans dépendance) crée `Regles-Renegade.html`.
-- Changer un son : `python3 audio.py` (demande `numpy`, `scipy` et `ffmpeg`), puis `python3 build.py`.
-- Ajouter une règle : une entrée dans `CLIPS` (`audio.py`), une fonction dans `src/clips.js`, une ligne dans `src/liste.js`.
+- Changer un son : `python3 audio.py` (demande `numpy`, `scipy` et `ffmpeg` ; `fr` ou `en` pour une seule langue), puis `python3 build.py`.
+- Ajouter une règle : une entrée dans `CLIPS` (`audio.py`), une fonction dans `src/clips.js`, une ligne dans `src/liste.js`, ses phrases dans `src/textes.json`. Un texte dessiné s'écrit en français et se traduit dans `DESSINS` (`src/scenes.js`).
 - Dans `src/liste.js`, `option:1` éteint une règle au départ. `mineur:1` la retire quand « Interdit aux enfants » est coché. L'ordre de `LISTE` est l'ordre de départ du film ; chacun peut le changer à l'écran (flèches ou glisser), sauf l'accueil et « Place au jeu ». Une phrase ne doit donc pas supposer quelle règle précède.
 - Après les vêtements ou la roue, le film rappelle que les mineurs n'enlèvent aucun vêtement (séquence `mineurs`), sauf si « Précision pour les mineurs » est décochée ou si « Interdit aux enfants » est coché. Aucun personnage mineur n'apparaît dans ces séquences : à garder ainsi.
-- `node test.js` dessine toutes les images de toutes les séquences et signale les erreurs.
-- `voix/voix.py` enregistre de nouvelles phrases avec la même voix. Écrire « Rènigueïde » dans le texte à lire pour obtenir « Renegade » à l'anglaise.
+- `node test.js` dessine toutes les images dans les deux langues, et signale les erreurs et les textes non traduits.
+- `voix/voix.py` enregistre de nouvelles phrases avec la même voix. Écrire « Rènigueïde » dans le texte à lire pour obtenir « Renegade » à l'anglaise, et « Rennigayde » dans un texte anglais si le mot sort mal.
+- `lib/mp4.js` se refait avec `npm i mediabunny @mediabunny/aac-encoder esbuild`, puis `npx esbuild mp4.entry.js --bundle --minify --format=iife --global-name=MP4 --legal-comments=inline --outfile=mp4.js`.
 
 ## Origine des contenus
 
@@ -78,3 +85,4 @@ Touches pendant le film : espace = pause, flèches = séquence précédente ou s
 - **Bruitages** : fabriqués par le code de `sfx.py`, sans échantillon extérieur.
 - **Dessins** : originaux.
 - **Polices** : Lilita One et Shrikhand (SIL Open Font License, textes dans `fonts/`).
+- **Export MP4** : [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8 (MPL 2.0) et son encodeur AAC, tiré de FFmpeg (LGPL 2.1), non modifiés ; licences dans `lib/`.

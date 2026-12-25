@@ -2,7 +2,11 @@
 const {C,el,ci,ov,ln,hose,ball,club,beer,mic,hand,guy,SPECS}=R;
 Object.assign(C,{ink:'#2b2623',cream:'#ece2c9',red:'#b5402f',teal:'#8d877a',dteal:'#5d574e',must:'#dcae4f',skin:'#ead9ba',white:'#f6efdc',pink:'#cf8a72',wood:'#b3a78d'});
 const W=1440,H=1080,wall='#cfc5ab',couch='#a89f8b';
-const T=(x,y,s,t,f=C.ink,c='l',x2='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle" class="${c}" ${x2}>${t}</text>`;
+// textes dessinés : écrits en français, traduits ici quand le film est en anglais
+let LG='fr';
+const DESSINS={'BIÈRES':'BEERS','BIÈRE':'BEER','Renegade !':'Renegade!','Les règles du jeu':'The rules of the game','ESSAI N°':'TRY No.','REMBOURSEMENT':'REFUND','1 dignité':'1 dignity','0,00 €':'€0.00','REFUSÉ':'DENIED','NEXT !':'NEXT!','DÉFINITIF':'FINAL','CHUT !':'SHHH!','OUPS':'OOPS','Bonne Renegade !':'Enjoy the Renegade!','5 ÉTOILES':'5 STARS','1 SEUL TRICK':'1 TRICK ONLY','TRICK N°':'TRICK No.','BRAVO !':'BRAVO!','CLASH !':'CLASH!','VÊTEMENTS':'CLOTHES','GRATUIT':'FREE','CHANSON':'SONG','YEUX FERMÉS':'EYES SHUT','VÊTEMENT':'CLOTHES','LIBRE':'FREE','bof':'meh','MINEURS :':'MINORS:','ON GARDE TOUT !':'KEEP IT ALL ON!','FIL ROUGE':'SIDE SHOW','ENFIN !':'AT LAST!'};
+const tr=t=>LG=='fr'?t:DESSINS[t]??t;
+const T=(x,y,s,t,f=C.ink,c='l',x2='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="middle" class="${c}" ${x2}>${tr(t)}</text>`;
 const G=(x,y,r,s,b)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${b}</g>`;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=x=>{x=cl(x);return x*x*(3-2*x)},mix=(a,b,u)=>a+(b-a)*u;
 const back=x=>{x=cl(x);const c=2.2;return Math.max(0,1+(c+1)*(x-1)**3+c*(x-1)**2)};
@@ -53,7 +57,7 @@ const no=(x,y,s,b)=>s<=0?'':G(x,y,-6,s,ci(0,0,135,C.white,8)+b+`<circle r="118" 
 const oops=t=>({L:{h:[-104,-240],k:[-110,-170],a:-25,t:'open'},R:{h:[104,-240],k:[110,-170],a:25,t:'open'},headTilt:4*Math.sin(t*6)});
 const present=b=>({L:{h:[-122,-190+12*b],k:[-90,-140],a:-75,t:'open'},R:hips.R});
 const carte=(x,y,s,h1,h2,f=C.red,k=1)=>s<=0?'':G(x,y,4,s,el('M-175 -92H175V92H-175Z',C.white,7)+T(0,-34,40,h1)+`<g transform="scale(1 ${mix(.3,1,ease(k*3))})">${T(0,64,h2.length>4?58:104,h2,f,'l',out(8))}</g>`);
-const tampon=(x,y,f,txt,s=1,r=-9)=>{if(f<-.12)return'';const w=txt.length*68+60;return G(x,y,r,s*mix(2.6,1,ease((f+.12)/.12)),`<rect x="${-w/2}" y="-100" width="${w}" height="190" rx="22" fill="${C.white}" stroke="${C.red}" stroke-width="16"/>`+T(0,40,124,txt,C.red))};
+const tampon=(x,y,f,txt,s=1,r=-9)=>{if(f<-.12)return'';txt=tr(txt);const w=txt.length*68+60;return G(x,y,r,s*mix(2.6,1,ease((f+.12)/.12)),`<rect x="${-w/2}" y="-100" width="${w}" height="190" rx="22" fill="${C.white}" stroke="${C.red}" stroke-width="16"/>`+T(0,40,124,txt,C.red))};
 const note=(x,y,s,a)=>G(x,y,a,s,ln('M0 0V-52L30 -60V-8',C.ink,7)+ov(-9,2,13,10,C.ink,0)+ov(21,-6,13,10,C.ink,0));
 const vole=(f,x,y,vx,b)=>f<0||f>1.5?'':G(x+vx*f,y-820*f+900*f*f,f*400*Math.sign(vx),1,b); // vêtement qui s'envole
 const TSHIRT=c=>el('M-44 -36L-20 -46Q0 -34 20 -46L44 -36L66 0L42 14L36 4V52H-36V4L-42 14L-66 0Z',c);
