@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Créer sa propre règle</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*FONTS*/
+:root{color-scheme:light;--ink:#2b2623;--red:#b5402f;--deep:#8c2d20;--bone:#d9d0b8;--pale:#ece2c9;--must:#dcae4f}
+*{box-sizing:border-box;min-width:0}html{background:var(--red)}
+body{margin:0;color:var(--ink);font:17px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif;background:repeating-linear-gradient(90deg,var(--red) 0 70px,#a93a2a 70px 76px,var(--red) 76px 150px,#bd4735 150px 158px);padding:clamp(14px,2.4vw,36px)}
+.l{font-family:Lil,"Arial Black",sans-serif}.s{font-family:Shri,Georgia,serif}
+main{max-width:1160px;margin:auto;background:var(--bone);border:6px solid var(--ink);border-radius:36px;padding:clamp(18px,4vw,52px);box-shadow:0 14px 0 var(--ink)}
+h1,h2{font-family:Shri,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(36px,6vw,64px)}h2{font-size:clamp(27px,3.6vw,38px);margin-top:60px}
+h3{font:400 20px/1.2 Lil,"Arial Black",sans-serif;margin:28px 0 8px}p{max-width:68ch;margin:12px 0}a{color:var(--deep);font-weight:700}
+.grand{display:inline-block;font:400 20px/1.1 Lil,"Arial Black",sans-serif;color:#f6efdc;background:var(--red);border:5px solid var(--ink);border-radius:18px;padding:15px 22px;margin:8px 10px 8px 0;text-decoration:none;box-shadow:0 6px 0 var(--ink)}.grand.b{background:var(--pale);color:var(--ink)}
+button{font:400 16px/1 Lil,"Arial Black",sans-serif;color:var(--ink);background:var(--pale);border:4px solid var(--ink);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}button:hover{background:#fff}
+:focus-visible{outline:4px solid var(--must);outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+ol.pas{padding-left:1.4em;max-width:68ch}ol.pas li{margin:8px 0}
+.sons{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));column-gap:28px}
+.sons li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;border-top:3px solid var(--ink);padding:9px 0}
+.sons button{padding:0;width:52px;height:48px;display:grid;place-items:center}.sons svg{width:18px;height:20px;fill:var(--ink)}.sons .on{background:var(--red)}.sons .on svg{fill:#f6efdc}
+.sons b{display:block;font-family:Consolas,Menlo,monospace;font-size:16px;overflow-wrap:anywhere}.sons small{font-size:14px;display:block;line-height:1.3}.sons a{font-size:14px;padding:10px 0}
+#dessins{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px 24px;margin-top:20px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}figure>svg{display:block;width:100%;aspect-ratio:4/3;background:#cfc5ab;border:4px solid var(--ink);border-radius:16px}
+figcaption{font:400 18px/1.2 Lil,"Arial Black",sans-serif}
+pre{margin:0;background:var(--ink);color:#f6efdc;border-radius:10px;padding:10px 12px;font:13px/1.45 Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;flex:1}figure button{align-self:start}
+#visages{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:14px 0;text-align:center;font:15px Consolas,Menlo,monospace}#visages svg{width:100%}
+#couleurs{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0;font:14px Consolas,Menlo,monospace}#couleurs i{display:block;width:88px;height:54px;border:4px solid var(--ink);border-radius:12px;margin-bottom:4px}
+</style></head><body><main>
+<h1>Créer sa propre règle</h1>
+<p>Votre Renegade a une règle à elle ? Tu peux en faire une séquence du film : mêmes personnages, même voix, mêmes bruitages. Ça se passe sur un ordinateur, avec un éditeur de texte. Il faut un peu de patience, et ne pas avoir peur de modifier du code.</p>
+<a class="grand" href="https://github.com/powange/renegade/blob/main/CREER-UNE-REGLE.md">Lire le tutoriel</a><a class="grand b" href="https://github.com/powange/renegade/archive/refs/heads/main.zip">Télécharger le kit (ZIP)</a>
+<ol class="pas"><li>Tu copies la règle modèle et tu écris tes phrases.</li><li>Tu les fais dire par la voix du film, ou tu les enregistres au micro.</li><li>Tu places les bruitages et tu animes, avec un aperçu qui se met à jour à chaque modification.</li><li>Tu proposes ta règle sur GitHub. Une fois acceptée, tout le monde la trouve dans la liste.</li></ol>
+<p><a href="./">Revenir au film</a></p>
+
+<h2>Les bruitages</h2>
+<p>Dans <b>regle.json</b>, un bruitage s’appelle par son nom : <code>{ "son": "boing", "phrase": 2, "moment": "fin", "volume": 0.4 }</code>. Ils ont été fabriqués pour ce film et sont tous dans le kit. Tu n’as à en télécharger un que pour t’en servir ailleurs.</p>
+<div id="sons"></div>
+<h3>Il te manque un son ?</h3>
+<p>Ces banques proposent des sons au domaine public (CC0), utilisables sans autorisation :</p>
+<ul><li><a href="https://bigsoundbank.com/">BigSoundBank</a> : des milliers de vrais sons, en français, dont des boings de dessin animé.</li><li><a href="https://freesound.org/">Freesound</a> : énorme, mais chaque son a sa licence. Choisis « Creative Commons 0 » dans les filtres.</li><li><a href="https://kenney.nl/assets/category:Audio">Kenney</a> : des petits sons d’interface et de jeu.</li><li><a href="https://opengameart.org/content/cc0-sounds-library">OpenGameArt</a> : une sélection de sons CC0 pour jeux vidéo.</li></ul>
+<p>Range ton fichier dans <code>regles/ta-regle/sons/</code> et note d’où il vient dans <code>"credits"</code>. N’utilise pas de musique du commerce : la règle ne pourrait pas être acceptée.</p>
+
+<h2>Les dessins</h2>
+<p>Copie une ligne dans <b>dessin.js</b>, puis change les nombres. <code>x</code> et <code>y</code> placent, <code>s</code> donne la taille, <code>t</code> est le temps en secondes : c’est lui qui fait bouger. L’image mesure 1440 sur 1080 et les pieds touchent le sol vers <code>y: 852</code>.</p>
+<h3>Les visages</h3><div id="visages"></div>
+<p>À mettre dans <code>e</code>, par exemple <code>guy({ ...lea, e: 'wink' })</code>. Pour le présentateur, <code>e: parle(t)</code> fait bouger la bouche avec la voix.</p>
+<h3>Les couleurs</h3><div id="couleurs"></div>
+<p>Le film n’en utilise pas d’autres. C’est ce qui lui donne son air de vieille télé.</p>
+<h3>Personnages, objets et décor</h3><div id="dessins"></div>
+<p>Il y en a d’autres dans <a href="https://github.com/powange/renegade/blob/main/src/scenes.js">src/scenes.js</a> et <a href="https://github.com/powange/renegade/blob/main/src/rig.js">src/rig.js</a>. Toutes les séquences du film sont dans <a href="https://github.com/powange/renegade/blob/main/src/clips.js">src/clips.js</a> : tu peux y piocher des morceaux.</p>
+</main>
+<script>
+{
+/*DESSIN*/
+/*SONS*/
+const $=i=>document.getElementById(i),groupes=[...new Set(CATALOGUE.map(s=>s.groupe))];
+$('sons').innerHTML=groupes.map(g=>`<h3>${g}</h3><ul class="sons">${CATALOGUE.filter(s=>s.groupe==g).map(s=>`<li><button data-son="${s.nom}" aria-label="Écouter ${s.nom}"><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M3 3L23 15L3 27Z"/></svg></button><span><b>${s.nom}</b><small>${s.desc}, ${String(s.dur).replace('.',',')} s</small></span><a href="sons/${s.nom}.mp3" download aria-label="Télécharger ${s.nom}">MP3</a></li>`).join('')}</ul>`).join('');
+let son=null,bouton=null;const tais=()=>{son?.pause();bouton?.classList.remove('on');son=bouton=null};
+$('sons').addEventListener('click',e=>{const b=e.target.closest('[data-son]');if(!b)return;const meme=b==bouton;tais();if(meme)return;son=new Audio(`sons/${b.dataset.son}.mp3`);bouton=b;b.classList.add('on');son.onended=tais;son.play().catch(tais)});
+const svg=(vb,b)=>`<svg viewBox="${vb}" aria-hidden="true">${b}</svg>`;
+$('visages').innerHTML=['happy','smile','wink','shout','sing','smug','bored','worry','sad','closed'].map(e=>`<div>${svg('-90 -385 180 192',guy({...host,x:0,y:0,s:1,e}))}'${e}'</div>`).join('');
+$('couleurs').innerHTML=['red','must','cream','white','skin','pink','wood','teal','dteal','ink'].map(c=>`<div><i style="background:${C[c]}"></i>C.${c}</div>`).join('');
+const parle=t=>t*2.5%1<.5?'happy':'smile';
+// [titre, code]
+const EX=[
+['Le présentateur','guy({ ...host, x: 720, y: 852, s: 1.1, e: parle(t), ...present(Math.sin(t * 4)) })'],
+['Léa jongle à trois balles','guy({ ...lea, x: 720, y: 852, s: 1.05, e: \'happy\', ...cascade(t) })'],
+['Zoé jongle à cinq, plus haut','guy({ ...zoe, x: 720, y: 852, s: 1.05, e: \'smug\', ...cascade(t, 1.9, 360, 5) })'],
+['Tom marche','guy({ ...tom, x: mix(200, 1240, t / 3 % 1), y: 852, s: 1.05, e: \'smile\', ...walk(t) })'],
+['Max a raté','guy({ ...max, x: 720, y: 852, s: 1.05, e: \'worry\', ...oops(t) }) + dropped(t % 2, 720)'],
+['Mains sur les hanches','guy({ ...zoe, x: 720, y: 852, s: 1.05, e: \'bored\', ...hips })'],
+['Lever une bière','guy({ ...lea, x: 720, y: 852, s: 1.05, e: \'wink\', ...cheer(t) })'],
+['Lever un soda ou un verre d’eau','guy({ ...tom, x: 520, y: 852, s: 1, ...leve(t, (x, y) => soda(x, y)) }) + guy({ ...max, x: 920, y: 852, s: 1, ...leve(t, (x, y) => eau(x, y)) })'],
+['Deux personnes au canapé','sofa(720, 858, 1, guy({ ...tom, ...sit, ...knees, x: 630, y: 862, s: .86 }) + guy({ ...zoe, ...sit, ...knees, x: 810, y: 862, s: .86, e: \'bored\' }))'],
+['Le public','crowd(t, .5 + .5 * Math.sin(t * 2))'],
+['Le rideau','curtain()'],
+['Un titre','title(1, \'Ma règle\', 480, 190)'],
+['Une explosion','burst(720, 480, -5, 1.5 * back(t % 2 / .2), \'BRAVO !\')'],
+['Un tampon','tampon(720, 480, t % 2 - .3, \'REFUSÉ\', 1.2)'],
+['Une pancarte','carte(720, 480, 2, \'ESSAI N°\', \'12\')'],
+['Interdit','no(720, 480, 2.2, beer(0, 0, 0, 1.8))'],
+['Des étoiles','stars(t % 1.5, 720, 520, 330)'],
+['Des confettis','confetti(t)'],
+['Des rayons qui tournent','rayons(720, 540, t, 1)'],
+['Une secousse','shake(t % 1.5, burst(720, 480, 0, 1.4, \'BOUM\'))'],
+['Le rond noir qui se ferme','iris(500 + 400 * Math.sin(t * 2), 720, 540)'],
+['Bières, caisse','beer(440, 640, 8 * Math.sin(t * 4), 3) + crate(960, 852)'],
+['Balles, massue','ball(420, 560, 60) + ball(620, 560, 60, C.must) + club(950, 560, t * 200, C.red, 3)'],
+['Micro, ballon, nounours','mic(380, 600, 15) + ballon(720, 760, t) + nounours(1060, 760, 2.4)'],
+['Une forme à toi','el(\'M520 700L720 320L920 700Z\', C.must, 8) + ci(720, 590, 50, C.red)'],
+['Un texte, un trait','T(720, 520, 130, \'COUCOU\', C.red) + ln(\'M420 600Q720 700 1020 600\', C.ink, 12)'],
+];
+$('dessins').innerHTML=EX.map(([n,c],i)=>`<figure><svg viewBox="0 0 1440 1080" role="img" aria-label="${n}"></svg><figcaption>${n}</figcaption><pre>s += ${c.replace(/&/g,'&amp;').replace(/</g,'&lt;')};</pre><button data-code="${i}">Copier</button></figure>`).join('');
+$('dessins').addEventListener('click',async e=>{const b=e.target.closest('[data-code]');if(!b)return;try{await navigator.clipboard.writeText('s += '+EX[b.dataset.code][1]+';');b.textContent='Copié'}catch{getSelection().selectAllChildren(b.previousElementSibling);b.textContent='Sélectionné : Ctrl+C'}setTimeout(()=>b.textContent='Copier',1600)});
+const F=EX.map(([,c])=>eval('t=>'+c)),vus=new Set(),calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const trace=(f,t)=>{const i=[...$('dessins').children].indexOf(f);f.firstChild.innerHTML=set(720)+F[i](t)};
+const io=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){vus.add(x.target);trace(x.target,.4)}else vus.delete(x.target)}));[...$('dessins').children].forEach(f=>io.observe(f));
+let k0=-1;if(!calme)(function tic(ms){requestAnimationFrame(tic);const k=Math.floor((ms||0)/1000*12);if(k==k0)return;k0=k;vus.forEach(f=>trace(f,k/12))})();
+}
+</script></body></html>

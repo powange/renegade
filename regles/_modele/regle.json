@@ -1,0 +1,23 @@
+{
+  "nom": { "fr": "On applaudit chaque passage", "en": "Clap for everyone" },
+  "description": { "fr": "Même quand on dormait", "en": "Even if you were asleep" },
+  "auteur": "Ton prénom",
+  "apres": "canape",
+  "vignette": 2.5,
+  "debut": 1,
+  "fin": 1.8,
+  "phrases": [
+    { "fr": "Voici une règle maison !", "en": "Here is a house rule!", "es": "¡Aquí va una regla de la casa!", "pause": 0.6 },
+    { "fr": "Quand quelqu'un monte sur scène, tout le monde applaudit !", "en": "When someone gets up on stage, everybody claps!", "es": "Cuando alguien sube al escenario, ¡todo el mundo aplaude!", "pause": 1.1 },
+    { "fr": "Même votre voisin qui dort !", "en": "Even your neighbour who is asleep!", "es": "¡Incluso tu vecino dormido!" }
+  ],
+  "sons": [
+    { "son": "monte", "phrase": 1, "moment": "debut", "decalage": -0.6, "volume": 0.3 },
+    { "son": "claque", "phrase": 1, "moment": "fin", "decalage": 0.05, "volume": 0.5 },
+    { "son": "pas", "phrase": 2, "moment": "debut", "decalage": 0.1, "volume": 0.4 },
+    { "son": "applaudir", "phrase": 2, "moment": 0.65, "volume": 0.35 },
+    { "son": "boing", "phrase": 3, "moment": "fin", "decalage": 0.05, "volume": 0.5 },
+    { "son": "applaudir", "phrase": 3, "moment": "fin", "decalage": 0.4, "volume": 0.3 }
+  ],
+  "textes": { "RÈGLE MAISON": "HOUSE RULE", "CLAP CLAP !": "CLAP CLAP!" }
+}

@@ -56,6 +56,21 @@ Touches pendant le film : espace = pause, flèches = séquence précédente ou s
 
 L'export MP4 se fait dans le navigateur, sans rien envoyer, et marche aussi avec cette version. Il demande un navigateur qui sait encoder en H.264 (Chrome, Edge ou Safari à jour, sur un ordinateur) et prend à peu près la durée du film.
 
+## Ajouter une règle maison
+
+Tout le monde peut proposer une règle, sans toucher au reste du film : [le tutoriel](CREER-UNE-REGLE.md) explique tout, du premier essai à la proposition. Les bruitages et les dessins réutilisables sont sur la page `kit.html` du site.
+
+### Accepter une règle proposée
+
+Une règle arrive sous forme de *pull request*. GitHub contrôle les fichiers, dessine toutes les images et joue la règle dans Chrome.
+
+1. Si GitHub demande d'autoriser les vérifications (première proposition de quelqu'un), regarder d'abord l'onglet **Files changed** : seuls des fichiers de `regles/nom-de-la-regle/` doivent avoir changé.
+2. Ouvrir **Checks**, puis télécharger `film-a-essayer` : c'est l'application complète avec la nouvelle règle. L'ouvrir dans un navigateur, cocher la règle, appuyer sur **Voir**.
+3. Lire `dessin.js`. C'est du code, qui tournera dans le navigateur de tous les visiteurs. La vérification refuse ce qui ne sert pas à dessiner, mais elle ne remplace pas un coup d'œil.
+4. **Merge** : la règle est en ligne quelques minutes plus tard, éteinte au départ.
+
+Pour la retirer : supprimer son dossier.
+
 ## Modifier
 
 | Fichier | Rôle |
@@ -66,15 +81,21 @@ L'export MP4 se fait dans le navigateur, sans rien envoyer, et marche aussi avec
 | `src/app.js`, `src/app.css`, `src/page.html` | l'écran de choix et le lecteur |
 | `src/export.js`, `lib/` | l'export MP4 |
 | `src/textes.json` | toutes les phrases en français, anglais et espagnol (sous-titres) |
+| `regles/` | les règles maison, un dossier par règle |
+| `src/maison.js` | l'ajout des règles maison et le mélange de leur son dans le navigateur |
+| `kit.py`, `src/atelier.js`, `src/kit.html` | les outils pour créer une règle : atelier, voix, vérification, page du kit |
+| `sons.py`, `sons/` | les bruitages du kit, un fichier par son |
 | `audio.py`, `sfx.py` | le montage du son et les bruitages |
 | `voix/` | les phrases enregistrées (anglais dans `voix/en/`) ; textes lus par la voix dans `textes.json` |
 
 - Changer un dessin ou l'écran : modifier `src/`, puis `python3 build.py` (Python seul, sans dépendance) crée `Regles-Renegade.html`.
 - Changer un son : `python3 audio.py` (demande `numpy`, `scipy` et `ffmpeg` ; `fr` ou `en` pour une seule langue), puis `python3 build.py`.
-- Ajouter une règle : une entrée dans `CLIPS` (`audio.py`), une fonction dans `src/clips.js`, une ligne dans `src/liste.js`, ses phrases dans `src/textes.json`. Un texte dessiné s'écrit en français et se traduit dans `DESSINS` (`src/scenes.js`).
+- Ajouter une règle au film lui-même : une entrée dans `CLIPS` (`audio.py`), une fonction dans `src/clips.js`, une ligne dans `src/liste.js`, ses phrases dans `src/textes.json`. Un texte dessiné s'écrit en français et se traduit dans `DESSINS` (`src/scenes.js`).
 - Dans `src/liste.js`, `option:1` éteint une règle au départ. `mineur:1` la retire quand « Interdit aux enfants » est coché. L'ordre de `LISTE` est l'ordre de départ du film ; chacun peut le changer à l'écran (flèches ou glisser), sauf l'accueil et « Place au jeu ». Une phrase ne doit donc pas supposer quelle règle précède.
 - Après les vêtements ou la roue, le film rappelle que les mineurs n'enlèvent aucun vêtement (séquence `mineurs`), sauf si « Précision pour les mineurs » est décochée ou si « Interdit aux enfants » est coché. Aucun personnage mineur n'apparaît dans ces séquences : à garder ainsi.
 - `node test.js` dessine toutes les images dans les deux langues, et signale les erreurs et les textes non traduits.
+- `node test-navigateur.js page.html ma-regle` joue une règle maison dans Chrome.
+- Après un changement dans `sfx.py`, relancer aussi `python3 sons.py`.
 - `voix/voix.py` enregistre de nouvelles phrases avec la même voix. Écrire « Rènigueïde » dans le texte à lire pour obtenir « Renegade » à l'anglaise, et « Rennigayde » dans un texte anglais si le mot sort mal.
 - `lib/mp4.js` se refait avec `npm i mediabunny @mediabunny/aac-encoder esbuild`, puis `npx esbuild mp4.entry.js --bundle --minify --format=iife --global-name=MP4 --legal-comments=inline --outfile=mp4.js`.
 

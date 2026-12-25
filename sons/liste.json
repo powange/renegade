@@ -1,0 +1,261 @@
+[
+ {
+  "nom": "pop",
+  "groupe": "Impacts",
+  "desc": "Bouchon qui saute, apparition",
+  "dur": 0.09,
+  "pic": 1.0
+ },
+ {
+  "nom": "boing",
+  "groupe": "Impacts",
+  "desc": "Ressort, rebond",
+  "dur": 0.5,
+  "pic": 1.0
+ },
+ {
+  "nom": "boing-grave",
+  "groupe": "Impacts",
+  "desc": "Ressort plus lourd",
+  "dur": 0.7,
+  "pic": 1.0
+ },
+ {
+  "nom": "boum",
+  "groupe": "Impacts",
+  "desc": "Coup sourd, chute",
+  "dur": 0.35,
+  "pic": 1.0
+ },
+ {
+  "nom": "claque",
+  "groupe": "Impacts",
+  "desc": "Porte ou tampon qui claque",
+  "dur": 0.7,
+  "pic": 1.0
+ },
+ {
+  "nom": "fracas",
+  "groupe": "Impacts",
+  "desc": "Tout s’écroule",
+  "dur": 0.9,
+  "pic": 1.0
+ },
+ {
+  "nom": "cadenas",
+  "groupe": "Impacts",
+  "desc": "Cadenas qui se ferme",
+  "dur": 0.95,
+  "pic": 1.0
+ },
+ {
+  "nom": "tonnerre",
+  "groupe": "Impacts",
+  "desc": "Coup de tonnerre",
+  "dur": 1.1,
+  "pic": 1.0
+ },
+ {
+  "nom": "canape",
+  "groupe": "Impacts",
+  "desc": "On tombe dans le canapé",
+  "dur": 0.65,
+  "pic": 1.0
+ },
+ {
+  "nom": "monte",
+  "groupe": "Mouvements",
+  "desc": "Sifflet qui monte",
+  "dur": 0.4,
+  "pic": 1.0
+ },
+ {
+  "nom": "descend",
+  "groupe": "Mouvements",
+  "desc": "Sifflet qui descend",
+  "dur": 0.42,
+  "pic": 1.0
+ },
+ {
+  "nom": "souffle",
+  "groupe": "Mouvements",
+  "desc": "Passage rapide",
+  "dur": 0.35,
+  "pic": 1.0
+ },
+ {
+  "nom": "zip",
+  "groupe": "Mouvements",
+  "desc": "Vêtement retiré d’un coup",
+  "dur": 0.16,
+  "pic": 1.0
+ },
+ {
+  "nom": "pas",
+  "groupe": "Mouvements",
+  "desc": "Pas qui courent",
+  "dur": 0.64,
+  "pic": 1.0
+ },
+ {
+  "nom": "marches",
+  "groupe": "Mouvements",
+  "desc": "Petites notes qui montent",
+  "dur": 0.62,
+  "pic": 1.0
+ },
+ {
+  "nom": "balles",
+  "groupe": "Mouvements",
+  "desc": "Balles qui tombent",
+  "dur": 0.8,
+  "pic": 1.0
+ },
+ {
+  "nom": "roue",
+  "groupe": "Mouvements",
+  "desc": "Roue qui tourne et ralentit",
+  "dur": 1.5,
+  "pic": 1.0
+ },
+ {
+  "nom": "flash",
+  "groupe": "Objets",
+  "desc": "Flash d’un vieil appareil photo",
+  "dur": 0.85,
+  "pic": 1.0
+ },
+ {
+  "nom": "declic",
+  "groupe": "Objets",
+  "desc": "Déclencheur",
+  "dur": 0.16,
+  "pic": 1.0
+ },
+ {
+  "nom": "caisse",
+  "groupe": "Objets",
+  "desc": "Caisse enregistreuse",
+  "dur": 0.9,
+  "pic": 1.0
+ },
+ {
+  "nom": "verse",
+  "groupe": "Objets",
+  "desc": "On verse un verre",
+  "dur": 0.8,
+  "pic": 1.0
+ },
+ {
+  "nom": "tchin",
+  "groupe": "Objets",
+  "desc": "Verres qui trinquent",
+  "dur": 0.6,
+  "pic": 1.16
+ },
+ {
+  "nom": "paille",
+  "groupe": "Objets",
+  "desc": "On boit à la paille",
+  "dur": 0.8,
+  "pic": 1.0
+ },
+ {
+  "nom": "klaxon",
+  "groupe": "Objets",
+  "desc": "Klaxon",
+  "dur": 0.45,
+  "pic": 1.0
+ },
+ {
+  "nom": "ding",
+  "groupe": "Objets",
+  "desc": "Clochette",
+  "dur": 1.1,
+  "pic": 1.0
+ },
+ {
+  "nom": "buzz",
+  "groupe": "Objets",
+  "desc": "Mauvaise réponse",
+  "dur": 0.45,
+  "pic": 1.0
+ },
+ {
+  "nom": "tictac",
+  "groupe": "Objets",
+  "desc": "Horloge",
+  "dur": 1.65,
+  "pic": 1.0
+ },
+ {
+  "nom": "etoiles",
+  "groupe": "Objets",
+  "desc": "Étincelles, réussite",
+  "dur": 0.8,
+  "pic": 1.0
+ },
+ {
+  "nom": "chanson",
+  "groupe": "Objets",
+  "desc": "Quelques notes chantées",
+  "dur": 0.95,
+  "pic": 1.0
+ },
+ {
+  "nom": "applaudir",
+  "groupe": "Ambiances",
+  "desc": "Applaudissements",
+  "dur": 1.6,
+  "pic": 1.0
+ },
+ {
+  "nom": "foule",
+  "groupe": "Ambiances",
+  "desc": "Public en délire",
+  "dur": 2.6,
+  "pic": 1.0
+ },
+ {
+  "nom": "grillons",
+  "groupe": "Ambiances",
+  "desc": "Grand silence gêné",
+  "dur": 1.6,
+  "pic": 1.0
+ },
+ {
+  "nom": "berceuse",
+  "groupe": "Ambiances",
+  "desc": "Petite berceuse",
+  "dur": 2.0,
+  "pic": 1.0
+ },
+ {
+  "nom": "musique-ouverture",
+  "groupe": "Musique",
+  "desc": "L’orchestre ouvre le film",
+  "dur": 9.8,
+  "pic": 1.39
+ },
+ {
+  "nom": "musique-surprise",
+  "groupe": "Musique",
+  "desc": "Deux mesures pour une arrivée",
+  "dur": 2.0,
+  "pic": 0.85
+ },
+ {
+  "nom": "musique-euphorie",
+  "groupe": "Musique",
+  "desc": "Le trick exceptionnel",
+  "dur": 4.0,
+  "pic": 1.49
+ },
+ {
+  "nom": "musique-finale",
+  "groupe": "Musique",
+  "desc": "Le grand final",
+  "dur": 15.6,
+  "pic": 1.84
+ }
+]
