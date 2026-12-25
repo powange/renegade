@@ -9,15 +9,30 @@ Tout tient dans une seule page web : aucun service externe, aucun cookie, aucune
 1. **Stacks → Add stack → Repository**
 2. Repository URL : `https://github.com/powange/renegade`, référence `refs/heads/main`, fichier `docker-compose.yml`
 3. Seulement si le dépôt devient privé : activer **Authentication**, avec un jeton GitHub qui a le droit de lecture sur ce dépôt (*Contents: read*)
-4. Facultatif : variable d'environnement `PORT` (8080 par défaut)
+4. Variable d'environnement `NGINX_NETWORK` : le nom du réseau Docker de ton nginx, tel qu'affiché dans **Networks**
 5. **Deploy the stack**
 
 Portainer construit l'image lui-même à partir du dépôt. Pour mettre à jour : **Pull and redeploy**.
 
-L'application répond ensuite en HTTP sur `http://serveur:8080`. Pour `renegade.juggling-convention.com`, il reste à :
+Aucun port n'est publié sur le serveur. Le conteneur rejoint le réseau de nginx, qui le joint à l'adresse `http://renegade:80`.
 
-- faire pointer le DNS du sous-domaine vers le serveur ;
-- ajouter dans le reverse proxy (Nginx Proxy Manager, Traefik, Caddy…) une règle qui envoie ce nom vers le port 8080, avec un certificat HTTPS.
+Avec Nginx Proxy Manager : *Forward Hostname* `renegade`, *Forward Port* `80`. Avec une configuration nginx écrite à la main :
+
+```nginx
+server {
+    listen 80;
+    server_name renegade.juggling-convention.com;
+
+    location / {
+        resolver 127.0.0.11 valid=30s;   # DNS de Docker : suit le conteneur quand il est recréé
+        set $cible http://renegade:80;
+        proxy_pass $cible;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+Il reste à ajouter le certificat HTTPS et à faire pointer le DNS du sous-domaine vers le serveur.
 
 ## Sans internet
 

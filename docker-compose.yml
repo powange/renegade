@@ -5,6 +5,14 @@ services:
     pull_policy: build
     container_name: renegade
     restart: unless-stopped
-    ports:
-      # port sur le serveur, à changer avec la variable PORT de la stack
-      - "${PORT:-8080}:80"
+    # aucun port publié : nginx joint le conteneur par le réseau Docker, sur http://renegade:80
+    expose:
+      - "80"
+    networks:
+      - nginx
+
+networks:
+  nginx:
+    external: true
+    # nom du réseau Docker de nginx, à donner dans les variables de la stack
+    name: ${NGINX_NETWORK:?indiquer le nom du réseau Docker de nginx}
