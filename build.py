@@ -28,7 +28,7 @@ def maison(ids):
         m.append(f"{js(i)}:{{def:{js(r['regle'])},voix:{js(r['voix'])},dessin:{des}}}".replace('</script','<\\/script'))
     return 'const MAISON={'+',\n'.join(m)+'},KIT='+js(kit)+';\n'
 DESSIN=lambda:'const R=(()=>{const module={};\n'+rd('src/rig.js')+'\nreturn module.exports})();\n'+rd('src/scenes.js')
-SCENE=lambda:'const SC='+rd('src/scene.json')+';\n'+rd('src/scene.js') # moteur des règles faites dans l'éditeur
+SCENE=lambda:'const SC='+rd('src/scene.json')+';\n'+rd('src/scene.js')+rd('src/objets.js') # moteur des règles faites dans l'éditeur
 POLICES=lambda:''.join(f'@font-face{{font-family:{n};src:url(data:font/ttf;base64,{b("fonts/"+f)})}}' for n,f in(('Lil','LilitaOne-Regular.ttf'),('Shri','Shrikhand-Regular.ttf')))
 def page(ids,site=False,atelier=''):
     m={l:json.loads(rd(f'out/{l}/meta.json')) for l in L}

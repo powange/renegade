@@ -4,7 +4,7 @@ const fs=require('fs'),lis=f=>fs.readFileSync(__dirname+'/'+f,'utf8'),json=f=>JS
 const maison=i>0?process.argv.slice(i+1):fs.readdirSync(__dirname+'/regles').filter(d=>fs.existsSync(`${__dirname}/regles/${d}/regle.json`));
 let faux=0;const bad=(...x)=>{faux=1;console.log('BAD',...x)},M={},META0={};for(const l of['fr','en'])M[l]=json(`out/${l}/meta.json`);for(const l in M)META0[l]=Object.keys(M[l]);
 const T=json('src/textes.json');
-const src=`const R=(()=>{const module={};${lis('src/rig.js')};return module.exports})();${lis('src/scenes.js')}${lis('src/clips.js')}${lis('src/liste.js')}const SC=${lis('src/scene.json')};${lis('src/scene.js')}
+const src=`const R=(()=>{const module={};${lis('src/rig.js')};return module.exports})();${lis('src/scenes.js')}${lis('src/clips.js')}${lis('src/liste.js')}const SC=${lis('src/scene.json')};${lis('src/scene.js')}${lis('src/objets.js')}
 const MAISON={${maison.map(d=>{const r=json(`regles/${d}/regle.json`);return`${JSON.stringify(d)}:{def:${JSON.stringify(r)},voix:{fr:[1],en:${r.phrases.every(p=>p.en)?'[1]':'[]'}},dessin:${r.scene?'null':`(()=>{${lis(`regles/${d}/dessin.js`)}\nreturn dessine})()`}}`})}},KIT={};
 ${lis('src/maison.js')};surErreur=(id,e)=>erreur(id+' : '+e.message);return{DRAW,DESSINS,langue:l=>LG=l}`;
 const dites=new Set(),erreur=m=>{if(!dites.has(m)){dites.add(m);bad(m)}};

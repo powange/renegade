@@ -28,9 +28,9 @@ function nettoie(x){
    etapes:(li(e.etapes).length?li(e.etapes):[{}]).map(o).map((s,i)=>({...(i?avecT('t',s.t??[1,0,0]):avecT('t',s.t)),x:nb(s.x,-2000,3500,720),y:nb(s.y,-2000,3500,852),s:nb(s.s,.05,8,1),...(s.r?{r:nb(s.r,-3600,3600,0)}:{}),...(s.m?{m:1}:{}),geste:un(G,s.geste,Object.keys(G)[0]),...(e.type=='perso'||e.type=='canape'?{visage:un(SC.visages,s.visage,'smile')}:{}),...(un(SC.tient,s.tient)?{tient:s.tient}:{}),...(li(s.mains).length==2?{mains:s.mains.map((m,j)=>[nb(m?.[0],-600,600,j?104:-104),nb(m?.[1],-600,600,-200)])}:{}),trajet:nb(s.trajet,0,20,.6),allure:un(SC.allures,s.allure,'marche')}))}});
  const fin=li(S.fin);
  return{nom:deux(x.nom,32),description:deux(x.description,60),auteur:tx(x.auteur,40),apres:LISTE.some(c=>c.id==x.apres&&c.id!='fin')?x.apres:'canape',debut:nb(x.debut,0,10,1),fin:nb(x.fin,0,15,1.6),vignette:nb(x.vignette,0,60,1.5),...(x.mineur?{mineur:true}:{}),credits:tx(x.credits,400),phrases:P,
-  sons:li(x.sons,80).map(o).filter(s=>/^[\w-]+$/.test(s.son)&&(Object.hasOwn(KIT,s.son)||Object.hasOwn(PROPRES,s.son))).map(s=>({son:s.son,phrase:borne(Math.round(nb(s.phrase,1,20,1)),1,P.length),moment:s.moment=='fin'||s.moment=='debut'?s.moment:nb(s.moment,0,1,'debut'),decalage:nb(s.decalage,-10,15,0),volume:nb(s.volume,0,1.5,.4)})),
+  sons:li(x.sons,80).map(o).filter(s=>/^[\w-]+$/.test(s.son)&&(Object.hasOwn(KIT,s.son)||Object.hasOwn(PROPRES,s.son))).map(s=>({son:s.son,phrase:borne(Math.round(nb(s.phrase,1,20,1)),1,P.length),moment:s.moment=='fin'||s.moment=='debut'?s.moment:nb(s.moment,0,1,'debut'),decalage:nb(s.decalage,-10,15,0),volume:nb(s.volume,0,1.5,.4),...(Number.isInteger(s.piste)?{piste:borne(s.piste,0,40)}:{})})),
   scene:{lumiere:nb(S.lumiere,-500,2000,620),...(fin.length==2?{fin:fin.map(v=>nb(v,-500,2000,600))}:{}),public:(li(S.public).length?li(S.public):[{n:0}]).map((q,i)=>({...(i?avecT('t',o(q).t??[1,0,0]):avecT('t',o(q).t)),n:nb(o(q).n,0,1,0)})),elements}}}
-const numerote=()=>D.phrases.forEach(p=>p._id??='p'+compteur+++'-'+Math.random().toString(36).slice(2,7));
+const numerote_=d=>d.phrases.forEach(p=>p._id||='p'+compteur+++'-'+Math.random().toString(36).slice(2,7)),numerote=()=>numerote_(D);
 // la règle telle qu'elle est enregistrée : sans les champs internes, les textes vides et les valeurs par défaut
 const sansSignes=s=>s.replace(/[<>"&]/g,'').trim();
 function propre(){const d=copie(D);for(const k of['nom','description'])for(const l of['fr','en']){d[k][l]=sansSignes(d[k][l]||'');if(!d[k][l]&&l!='fr')delete d[k][l]}
@@ -66,15 +66,26 @@ function va(t){const j=!!src;arrete();ici=Math.min(kDe(t)/12,met().dur-1/12);voi
 function arrete(){if(!src)return;const s=src;src=null;s.onended=null;try{s.stop()}catch{}ed.classList.remove('lit');document.body.classList.remove('lit');$('e-play').textContent='Lire'}
 async function lis(){try{await ctx.resume();dit('Préparation du son…');const b=await mixe();dit('');if(!document.body.classList.contains('edition'))return;arrete();if(ici>=met().dur-.2)ici=0;retourA=ici;src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);depart=ctx.currentTime+.06;src.start(depart,ici);document.body.classList.add('lit');$('e-play').textContent='Pause';flou()}catch(e){surErreur(VU,e)}}
 (function tic(){requestAnimationFrame(tic);if(!src||exporte)return;const t=retourA+Math.max(0,ctx.currentTime-depart-(ctx.outputLatency||0)),k=Math.floor(t*12+.001);if(t>=met().dur){arrete();ici=retourA;return voir()}if(k/12!=ici||t<.1){ici=k/12;image(VU,ici+.0001,k);tete()}})();
-const change=(etiquette)=>{arrete();applique();voir();frise();memorise()};
+// dans la frise, une ligne plus haute est dessinée devant : ce qui passe devant le rideau est donc rangé à la fin de la liste
+function rangeCouches(){const L=D.scene.elements,o=sel?.k=='el'?L[sel.i]:null;L.sort((a,b)=>!!a.devant-!!b.devant);if(o)sel.i=L.indexOf(o)}
+// chaque son a sa ligne. Deux sons ne se recouvrent pas : le plus récent garde la sienne, l'autre descend. Les lignes vides disparaissent
+const finSon=(s,t)=>t+Math.max(.35,dureeSon(s.son));
+function rangePistes(){const garde=sel?.k=='son'?D.sons[sel.i]:null,L=D.sons.map(s=>({s,a:tSon(s),n:s.piste})).map(x=>({...x,b:finSon(x.s,x.a)})).sort((x,y)=>(y.s==garde)-(x.s==garde)||(x.n==null)-(y.n==null)||x.a-y.a),mis=[];
+ for(const x of L){let n=x.n??0;while(mis.some(y=>y.n==n&&x.a<y.b-.01&&y.a<x.b-.01))n++;x.n=n;mis.push(x)}const N=[...new Set(mis.map(x=>x.n))].sort((a,b)=>a-b);mis.forEach(x=>x.s.piste=N.indexOf(x.n))}
+const change=()=>{arrete();rangeCouches();applique();rangePistes();voir();frise();memorise()};
 // ---------- annuler, refaire, garder dans le navigateur
 let passe=[],rang=-1;
 const base=()=>new Promise((ok,ko)=>{const r=indexedDB.open('renegade-atelier',1);r.onupgradeneeded=()=>r.result.createObjectStore('regles');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 const range_=async(mode,f)=>{const b=await base();try{return await new Promise((ok,ko)=>{const t=b.transaction('regles',mode),r=f(t.objectStore('regles'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>ko(t.error)})}finally{b.close()}};
-let attente;const sauve=()=>{clearTimeout(attente);attente=setTimeout(async()=>{try{await range_('readwrite',s=>s.put({D,V,PROPRES},'brouillon'));$('e-garde').textContent='Gardé ici'}catch(e){$('e-garde').textContent='Pas gardé : pense à télécharger'}},400)};
-function memorise(){const x=JSON.stringify(D);if(passe[rang]!=x){passe=passe.slice(0,rang+1);passe.push(x);if(passe.length>80)passe.shift();rang=passe.length-1}boutons();sauve()}
-const boutons=()=>{$('e-annule').disabled=rang<=0;$('e-refait').disabled=rang>=passe.length-1};
-function voyage(d){if(!passe[rang+d])return;rang+=d;D=JSON.parse(passe[rang]);const L={el:D.scene.elements,phrase:D.phrases,son:D.sons,public:D.scene.public}[sel?.k];if(sel&&!L[sel.i])sel=null;arrete();applique();voir();frise();fiche();boutons();sauve()}
+let attente;const sauve=()=>{clearTimeout(attente);attente=setTimeout(async()=>{try{await range_('readwrite',s=>s.put({D,V,PROPRES,passe,rang},'brouillon'));$('e-garde').textContent='Gardé ici'}catch(e){$('e-garde').textContent='Pas gardé : pense à télécharger'}},400)};
+// une étape retient la règle, mais aussi les voix et les sons ajoutés : un enregistrement raté s'annule comme le reste
+const ETAPES=50,pareil=(a,b)=>{const k=Object.keys(a);return k.length==Object.keys(b).length&&k.every(x=>a[x]===b[x])};
+const aJour=()=>{const p=passe[rang];return!!p&&p.d==JSON.stringify(D)&&pareil(p.v,V)&&pareil(p.p,PROPRES)};
+function memorise(){clearTimeout(frappe);if(!aJour()){passe=passe.slice(0,rang+1);passe.push({d:JSON.stringify(D),v:{...V},p:{...PROPRES}});if(passe.length>ETAPES+1)passe.shift();rang=passe.length-1}boutons();sauve()}
+let frappe; // pendant qu'on écrit ou qu'on tire un réglage : une étape à chaque pause
+const relit=d=>{const ids=d.phrases.map(p=>p._id),n=nettoie(d);n.phrases.forEach((p,i)=>p._id=typeof ids[i]=='string'?ids[i].replace(/[^\w-]/g,''):undefined);numerote_(n);return n};
+const boutons=()=>{$('e-annule').disabled=rang<=0;$('e-refait').disabled=rang>=passe.length-1;$('e-annule').title=rang>0?`Ctrl+Z, ${rang} étape${rang>1?'s':''} en arrière possible${rang>1?'s':''}`:'Rien à annuler'};
+function voyage(d){if(!aJour())memorise();if(!passe[rang+d])return dit(d<0?'Rien à annuler.':'Rien à refaire.');rang+=d;const x=passe[rang],avant=PROPRES;V={...x.v};PROPRES={...x.p};D=relit(JSON.parse(x.d));x.d=JSON.stringify(D);if(!pareil(avant,PROPRES)&&onglet=='son')boite();dit(d<0?'Annulé.':'Refait.');const L={el:D.scene.elements,phrase:D.phrases,son:D.sons,public:D.scene.public}[sel?.k];if(sel&&!L[sel.i])sel=null;arrete();applique();voir();frise();fiche();boutons();sauve()}
 // ---------- sélection
 const choisi=()=>!sel?null:{el:D.scene.elements,phrase:D.phrases,son:D.sons,public:D.scene.public}[sel.k][sel.i],etatIci=o=>etat(o,ici+.001,rep()),etapeIci=o=>o.etapes[etatIci(o).i];
 function choisis(k,i){sel=k?{k,i}:null;frise();fiche();voir();if(innerWidth>900)$('e-fiche').scrollTop=0}
@@ -82,7 +93,7 @@ const nomDe=o=>o.type=='canape'?'Le canapé':o.type=='texte'?'« '+(o.texte.fr||
 // ---------- vignettes
 const vig=(vb,b)=>`<svg viewBox="${vb}" aria-hidden="true">${b}</svg>`,persoFixe=(o,x)=>perso({quoi:'lea',...o},{cur:{x:{geste:'debout',visage:'happy',...x},t:0},x:0,y:0,s:1},.42,{parle:'happy'});
 const VIG={perso:q=>vig('-190 -390 380 400',persoFixe({quoi:q,look:{coiffure:'bob',peau:'fonce',haut:'must',bas:'dteal',cheveux:'ink'}},{geste:q=='host'?'presente':q=='max'?'hanches':q=='tom'?'salue':q=='compose'?'hausse':'jongle3'})),
- objet:q=>vig(q=='ballon'?'-130 -150 260 290':'-140 -140 280 280',OBJETS[q](.3,{dans:'telephone'})),texte:q=>vig(q=='explosion'?'-320 -190 640 380':'-230 -110 460 240',TEXTES_DESSINES[q]({texte:{fr:q=='titre'?'Titre':'Texte'}})),
+ objet:q=>vig({ballon:'-130 -150 260 290',cage:'-280 -290 560 540','fil-linge':'-240 -190 480 380',table:'-150 -150 300 300',lit:'-150 -150 300 300'}[q]??'-140 -140 280 280',(q=='cage'?OBJETS.cage(0,{},1):'')+OBJETS[q](.3,{dans:'telephone'})),texte:q=>vig(q=='explosion'?'-320 -190 640 380':'-230 -110 460 240',TEXTES_DESSINES[q]({texte:{fr:q=='titre'?'Titre':'Texte'}})),
  effet:q=>q=='secousse'?vig('-150 -100 300 200',G(0,0,-7,1,el('M-80 -55H80V55H-80Z',C.white,7))+ln('M-115 -40L-130 0L-115 40M115 -40L130 0L115 40',C.ink,7)):['confettis','rayons','nuit'].includes(q)?vig(q=='confettis'?'0 0 1440 1080':'-720 -480 1440 1080',(q=='confettis'?'':'')+EFFETS[q](1.3,1,{},{x:720,y:480})):vig(q=='etoiles'?'-300 -260 600 400':'-150 -170 300 330',EFFETS[q](.45,.35,{},{x:0,y:0})),
  canape:()=>vig('-230 -330 460 350',canape({assis:['tom','zoe']},{cur:{x:{geste:'attend',visage:'smile'}},x:0,y:0,s:1},.4,{parle:'smile'})),public:()=>vig('0 760 800 330',crowd(.4,1))};
 // ---------- boîte à outils
@@ -91,29 +102,33 @@ const ligneSon=(n,desc,dur)=>`<div class="son"><button class="ecoute" data-ecout
 const dureeSon=n=>PROPRES[n]?.dur??CATALOGUE.find(s=>s.nom==n)?.dur??.5;
 function boite(){const O={perso:'Gens',objet:'Objets',texte:'Textes',son:'Sons'};$('e-onglets').innerHTML=Object.entries(O).map(([k,n])=>`<button role="tab" aria-selected="${k==onglet}" data-onglet="${k}">${n}</button>`).join('');
  $('e-boite').innerHTML=onglet=='perso'?'<p>Clique, ou glisse sur la scène.</p>'+Object.entries(SC.personnages).map(([k,n])=>pion('perso',k,n)).join('')+pion('canape','','Le canapé')+pion('public','','Le public s’agite')
- :onglet=='objet'?'<p>Clique, ou glisse sur la scène.</p>'+Object.entries(SC.objets).map(([k,n])=>pion('objet',k,n)).join('')
+ :onglet=='objet'?'<p>Clique, ou glisse sur la scène.</p>'+Object.entries(SC.rayons).map(([g,l])=>`<h2>${g}</h2>`+l.map(k=>pion('objet',k,SC.objets[k])).join('')).join('')
  :onglet=='texte'?'<h2>Textes</h2>'+Object.entries(SC.textes).map(([k,n])=>pion('texte',k,n)).join('')+'<h2>Effets</h2>'+Object.entries(SC.effets).map(([k,n])=>pion('effet',k,n)).join('')
  :'<p>« Ajouter » pose le son à l’endroit du trait rouge. Tu peux aussi le glisser sur la frise.</p><button class="large" data-act="son-fichier">Ajouter un son à moi</button>'+(Object.keys(PROPRES).length?'<h2>Mes sons</h2>'+Object.entries(PROPRES).map(([k,s])=>ligneSon(k,'Mon fichier',s.dur)).join(''):'')+[...new Set(CATALOGUE.map(s=>s.groupe))].map(g=>`<h2>${g}</h2>`+CATALOGUE.filter(s=>s.groupe==g).map(s=>ligneSon(s.nom,s.desc,s.dur)).join('')).join('');$('e-boite').scrollTop=0}
-let enEcoute=null;const mimeDe=b=>b.startsWith('UklG')?'audio/wav':'audio/mpeg';function ecoute(b64,b){const meme=enEcoute?.b==b;enEcoute?.a.pause();enEcoute?.b?.classList.remove('on');enEcoute=null;if(meme)return;const a=new Audio(`data:${mimeDe(b64)};base64,${b64}`);enEcoute={a,b};b?.classList.add('on');a.onended=()=>{b?.classList.remove('on');enEcoute=null};a.play().catch(()=>dit('Ce son ne se lit pas ici.'))}
-function ajoute(type,quoi,x,y,t){
- if(type=='son'){const s={son:quoi,volume:quoi.startsWith('musique-')?1:.4};poseSon(s,t??ici);D.sons.push(s);sel={k:'son',i:D.sons.length-1}}
+let enEcoute=null;const tais=()=>{const x=enEcoute;enEcoute=null;if(!x)return;x.b?.classList.remove('on');try{x.s?.stop()}catch{}};
+async function ecoute(b64,b){const meme=b&&enEcoute?.b==b;tais();if(meme)return;if(src){arrete();voir()}const moi=enEcoute={b};b?.classList.add('on');
+ try{await ctx.resume();const x=await ctx.decodeAudioData(octets(b64));if(enEcoute!=moi)return;const s=moi.s=ctx.createBufferSource(),g=ctx.createGain(),d=x.getChannelData(0);let pic=0;for(let i=0;i<d.length;i++)pic=Math.max(pic,Math.abs(d[i]));g.gain.value=Math.min(4,.7/(pic||1));s.buffer=x;s.connect(g).connect(ctx.destination);s.onended=()=>{if(enEcoute==moi)tais()};s.start()}catch(e){if(enEcoute==moi)tais();dit('Ce son ne se lit pas : '+e.message)}}
+function ajoute(type,quoi,x,y,t,piste){let dedans=null;
+ if(type=='son'){const s={son:quoi,volume:quoi.startsWith('musique-')?1:.4};poseSon(s,t??ici);if(piste!=null)s.piste=piste;D.sons.push(s);sel={k:'son',i:D.sons.length-1}}
  else if(type=='public'){const a=t??ici,P=D.scene.public;P.push({t:ancre(a),n:1});sel={k:'public',i:P.length-1};if(a+1.5<met().dur)P.push({t:ancre(a+1.5),n:0})}
  else{const L=D.scene.elements,e={type,quoi},pers=type=='perso',plein=type=='effet'&&['confettis','rayons','nuit','secousse'].includes(quoi);if(L.length>=60)return dit('60 éléments au plus.');
   const libre=()=>{const pris=L.filter(o=>o.type=='perso').map(o=>etapeIci(o).x);return[690,420,930,300,560,820].find(v=>pris.every(p=>Math.abs(p-v)>110))??690};
   const p={x:Math.round(x??(plein?620:pers?libre():type=='canape'?300:type=='texte'?640:640)),y:Math.round(y??(plein?480:pers?852:type=='canape'?858:type=='texte'?290:quoi=='caisse'?788:430)),s:type=='texte'?.8:pers?1.05:type=='canape'?.9:1,geste:pers?'debout':type=='canape'?'attend':'fixe',...(pers||type=='canape'?{visage:quoi=='host'?'parle':'happy'}:{})};
   if(pers&&Math.abs(p.y-852)<60)p.y=852;if(type=='canape'){delete e.quoi;e.assis=['tom','zoe']}if(quoi=='interdit')e.dans='telephone';if(quoi=='compose')e.look={coiffure:'bob',peau:'fonce',cheveux:'ink',haut:'must',bas:'dteal'};
+  if(quoi=='cage'){p.y=Math.round(y??642);const loin=o=>Math.abs(etapeIci(o).x-x)+Math.abs(etapeIci(o).y-170*etapeIci(o).s-y);
+   dedans=x==null?(sel?.k=='el'&&choisi().type=='perso'?choisi():null):L.filter(o=>o.type=='perso'&&loin(o)<190).sort((a,b)=>loin(a)-loin(b))[0];if(dedans){const z=etapeIci(dedans);p.x=z.x;p.s=z.s;p.y=Math.round(z.y-210*z.s);e.devant=dedans.devant?1:0}}
   if(type=='texte'){e.texte={fr:{explosion:'BRAVO !',tampon:'REFUSÉ',pancarte:'Essai n° 2',bulle:'Moi, moi !',titre:'Attention',simple:'Texte'}[quoi],en:''};e.devant=1;if(quoi=='tampon')p.r=-9}
   if(!pers&&!plein)while(L.some(o=>o.type==type&&o.etapes.some(q=>Math.abs(q.x-p.x)<20&&Math.abs(q.y-p.y)<20))&&p.y<800){p.x+=70;p.y+=60}
   if(ici>.2){e.de=ancre(Math.max(0,ici-.01));e.entree=type=='effet'?(quoi=='nuit'||quoi=='rayons'?'fondu':'rien'):'surgit'}else e.entree='surgit';e.sortie=type=='texte'?'surgit':'rien';if(type=='effet'&&['etoiles','confettis','gouttes'].includes(quoi)&&ici+2<met().dur)e.a=ancre(ici+2);
-  e.etapes=[p];const fond=plein&&quoi!='confettis';if(fond)L.unshift(e);else L.push(e);sel={k:'el',i:fond?0:L.length-1};
+  e.etapes=[p];const fond=plein&&quoi!='confettis';if(fond)L.unshift(e);else if(dedans)L.splice(L.indexOf(dedans)+1,0,e);else L.push(e);sel={k:'el',i:L.indexOf(e)};
   if(e.de&&DUREES[e.entree])ici=Math.min(kDe(instant(e.de)+DUREES[e.entree]+.02)/12,met().dur-1/12)}
  change();fiche()}
 // glisser depuis la boîte
 let port=null;$('e-boite').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-pion]');if(!b||e.button)return;port={b,x:e.clientX,y:e.clientY,id:e.pointerId}});
 addEventListener('pointermove',e=>{if(!port||e.pointerId!=port.id)return;if(!port.f&&Math.hypot(e.clientX-port.x,e.clientY-port.y)>7){const f=port.f=document.createElement('div');f.id='fantome';f.innerHTML=port.b.querySelector('svg')?.outerHTML??`<span>${ech(port.b.dataset.quoi)}</span>`;document.body.append(f)}if(port.f){port.f.style.left=e.clientX+'px';port.f.style.top=e.clientY+'px'}});
 const lachePion=e=>{if(!port||e.pointerId!=port.id)return;const{b,f}=port;port=null;if(!f)return;f.remove();tueClic=true;setTimeout(()=>tueClic=false);if(e.type=='pointercancel')return;const{pion:t,quoi}=b.dataset,dans=r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
- if(dans($('ecran').getBoundingClientRect())){const[x,y]=point(e);ajoute(t,quoi,x,t=='perso'?y+170:t=='canape'?y+90:y)}else if(dans($('e-frise').getBoundingClientRect())){const x=tempsA(e);if(t=='son'||t=='public')ajoute(t,quoi,0,0,x);else{va(x);ajoute(t,quoi)}}};
-let tueClic=false;addEventListener('pointerup',lachePion);addEventListener('pointercancel',lachePion);
+ if(dans($('ecran').getBoundingClientRect())){const[x,y]=point(e);ajoute(t,quoi,x,t=='perso'?y+170:t=='canape'?y+90:y)}else if(dans($('e-frise').getBoundingClientRect())){const x=tempsA(e);const l=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-ls]');if(t=='son'||t=='public')ajoute(t,quoi,0,0,x,l?+l.dataset.ls:undefined);else{va(x);ajoute(t,quoi)}}};
+let tueClic=false;addEventListener('pointerup',lachePion);addEventListener('pointerdown',()=>window.focus(),true);addEventListener('pointercancel',lachePion);
 // ---------- la scène : prendre, déplacer, agrandir, tourner
 const point=e=>{const r=dessin.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1440,(e.clientY-r.top)/r.height*1080]};
 function poignee(){poignees.style.transform=dessin.style.transform;const o=sel?.k=='el'&&!src&&choisi();let s='';
@@ -144,27 +159,44 @@ function tete(){$('e-t').textContent=`${ici.toFixed(1).replace('.',',')} s sur $
 function frise(){const m=met(),p=ech_(),on=(k,i)=>sel?.k==k&&sel.i==i?' on':'',px=t=>(t*p).toFixed(1),bl=(cls,a,b,at,tx)=>`<div class="bl ${cls}" style="left:${px(a)}px;width:${Math.max(12,(b-a)*p).toFixed(1)}px" ${at}>${tx}</div>`;
  const pas=p>90?.5:p>38?1:2;let r='';for(let t=0;t<m.dur;t+=pas)r+=`<i style="left:${px(t)}px">${t%1?'':t}</i>`;
  let h=`<div class="li regle"><span class="nom">Secondes</span><div data-regle>${r}</div></div><div class="li"><span class="nom">Voix</span><div>${m.st.map(([a,b],i)=>bl('p'+(V[D.phrases[i]._id+LG]?'':' sans')+on('phrase',i),a,b,`data-f="phrase" data-i="${i}" title="${ech(D.phrases[i][LG]||D.phrases[i].fr)}"`,`${i+1}. ${ech(D.phrases[i][LG]||D.phrases[i].fr||'…')}`)).join('')}</div></div>`;
- const voies=[];D.sons.map((s,i)=>({s,i,t:tSon(s)})).sort((a,b)=>a.t-b.t).forEach(x=>{const f=x.t+Math.max(dureeSon(x.s.son),46/p);let v=voies.find(v=>v.fin<=x.t);if(!v)voies.push(v={fin:0,l:[]});v.fin=f;v.l.push(x)});
- (voies.length?voies:[{l:[]}]).forEach((v,j)=>h+=`<div class="li"><span class="nom">${j?'':'Sons'}</span><div>${v.l.map(({s,i,t})=>bl('s'+on('son',i),t,t+Math.max(dureeSon(s.son),44/p),`data-f="son" data-i="${i}"`,ech(s.son))).join('')}</div></div>`);
+ const n=Math.max(0,...D.sons.map(s=>(s.piste??0)+1));
+ for(let j=0;j<Math.max(1,n);j++)h+=`<div class="li" data-ls="${j}"><span class="nom">${j?'':'Sons'}</span><div>${D.sons.map((s,i)=>(s.piste??0)!=j?'':(t=>bl('s'+on('son',i),t,Math.min(t+Math.max(dureeSon(s.son),44/p),...D.sons.filter(q=>q!=s&&(q.piste??0)==j).map(tSon).filter(q=>q>t+.05)),`data-f="son" data-i="${i}"`,ech(s.son)))(tSon(s))).join('')}</div></div>`;
  const R=rep();for(let i=D.scene.elements.length-1;i>=0;i--){const o=D.scene.elements[i],a=Math.max(0,debutElement(o,R)),sec=o.quoi=='secousse',b=Math.min(m.dur,sec?a+.45:finElement(o,R));
-  h+=`<div class="li"><button class="nom${on('el',i)}" data-ch="${i}">${ech(nomDe(o))}</button><div>${bl('e'+on('el',i),a,Math.max(b,a+.1),`data-f="el" data-i="${i}"`,`<b class="g" data-bord="de"></b>${sec?'':'<b class="d" data-bord="a"></b>'}`)}${chrono(o.etapes,R).map((x,n)=>n||x.x.t?`<div class="kf${sel?.k=='el'&&sel.i==i&&etatIci(o).i==x.i?' on':''}" style="left:${px(Math.max(0,x.t))}px" data-f="kf" data-i="${i}" data-n="${x.i}" title="Étape"></div>`:'').join('')}</div></div>`}
+  h+=`<div class="li" data-le="${i}"><button class="nom${on('el',i)}" data-ch="${i}">${ech(nomDe(o))}</button><div>${bl('e'+on('el',i),a,Math.max(b,a+.1),`data-f="el" data-i="${i}"`,`<b class="g" data-bord="de"></b>${sec?'':'<b class="d" data-bord="a"></b>'}`)}${chrono(o.etapes,R).map((x,n)=>n||x.x.t?`<div class="kf${sel?.k=='el'&&sel.i==i&&etatIci(o).i==x.i?' on':''}" style="left:${px(Math.max(0,x.t))}px" data-f="kf" data-i="${i}" data-n="${x.i}" title="Étape"></div>`:'').join('')}</div></div>`}
  const P=chrono(D.scene.public,R);h+=`<div class="li"><span class="nom">Public</span><div>${P.map((x,j)=>bl('u'+(x.x.n<.3?' calme':'')+on('public',x.i),Math.max(0,x.t),P[j+1]?.t??m.dur,`data-f="public" data-i="${x.i}"`,x.x.n<.3?'calme':x.x.n<.8?'content':'déchaîné')).join('')}</div></div>`;
- const f=$('e-frise'),y=f.scrollTop,z=f.scrollLeft;$('e-lignes').style.width=NOM+m.dur*p+BORD+'px';$('e-lignes').innerHTML=h+`<div id="e-fin" data-f="fin" style="left:${NOM+m.dur*p}px" title="Fin de la règle"></div><div id="e-tete"></div>`;f.scrollTop=y;f.scrollLeft=z;tete()}
-$('e-lignes').addEventListener('pointerdown',e=>{if(e.button)return;const c=e.target.closest('[data-ch]');if(c)return;const b=e.target.closest('[data-f]'),R=rep();document.activeElement?.blur?.();
+ const f=$('e-frise'),y=f.scrollTop,z=f.scrollLeft;$('e-lignes').style.width=NOM+m.dur*p+BORD+'px';$('e-lignes').innerHTML=h+`<div id="e-fin" data-f="fin" style="left:${NOM+m.dur*p}px" title="Fin de la règle"></div><div id="e-tete"></div><div id="e-ici" hidden></div>`;f.scrollTop=y;f.scrollLeft=z;montreCible();tete()}
+$('e-lignes').addEventListener('pointerdown',e=>{if(e.button)return;const c=e.target.closest('[data-ch]');if(c){tire={id:e.pointerId,k:'ligne',i:+c.dataset.ch,ech:ech_(),fin:D.fin,x0:e.clientX,y0:e.clientY,y:e.clientY};suisBord();return}const b=e.target.closest('[data-f]'),R=rep();document.activeElement?.blur?.();
  if(!b){if(e.target.closest('.nom'))return;e.preventDefault();if(src)arrete();tire={id:e.pointerId,k:'tete',ech:ech_()};va(tempsA(e));if(!e.target.closest('[data-regle]')&&sel)choisis(null);return}
- e.preventDefault();if(src){arrete();voir()}const k=b.dataset.f,i=+b.dataset.i,t0=tempsA(e);let L;tire={id:e.pointerId,k,i,t0,bouge:false,ech:ech_(),fin:D.fin};
+ e.preventDefault();if(src){arrete();voir()}const k=b.dataset.f,i=+b.dataset.i,t0=tempsA(e);let L;tire={id:e.pointerId,k,i,t0,bouge:false,ech:ech_(),fin:D.fin,x0:e.clientX,y0:e.clientY,y:e.clientY};
  if(k=='fin'){tire.v=D.fin;return}if(k=='phrase'){tire.v=i?D.phrases[i-1].pause:D.debut;L='phrase'}if(k=='son'){tire.v=tSon(D.sons[i]);L='son'}if(k=='public'){tire.v=D.scene.public[i].t?instant(D.scene.public[i].t):null;L='public'}
  if(k=='kf'){const o=D.scene.elements[i];tire.n=+b.dataset.n;tire.v=instant(o.etapes[tire.n].t);L='el';sel={k:'el',i};va(tire.v)}
  if(k=='el'){const o=D.scene.elements[i];tire.bord=e.target.dataset.bord;tire.de=o.de?instant(o.de):0;tire.a=o.a?instant(o.a):met().dur;tire.et=o.etapes.map(x=>x.t?instant(x.t):null);L='el';if(!tire.bord&&(ici<tire.de||ici>=tire.a))va(tire.de+(o.de?DUREES[o.entree]||0:0)+.01)}
- choisis(L,i)});
-addEventListener('pointermove',e=>{if(!tire||e.pointerId!=tire.id)return;const{k,i,t0,v}=tire,t=tempsA(e),d=t-t0;if(k=='tete')return va(t);if(!tire.bouge&&Math.abs(d)*ech_()<4)return;tire.bouge=true;D.fin=tire.fin;const dur=met().dur;
+ choisis(L,i);suisBord()});
+// ---------- changer de ligne : on dépose sur une ligne de sons, ou entre deux lignes (un trait rouge montre l'endroit)
+const enLigne=()=>tire&&(tire.k=='son'||tire.k=='ligne'||tire.k=='el'&&!tire.bord),rangs=q=>{const h=$('e-lignes').getBoundingClientRect().top;return[...$('e-lignes').querySelectorAll(q)].map(l=>({top:h+l.offsetTop,bottom:h+l.offsetTop+l.offsetHeight}))};
+function vise(){tire.cible=null;if(!enLigne()||!tire.vertical)return;const son=tire.k=='son',R=rangs(son?'[data-ls]':'[data-le]'),y=tire.y,n=R.length;
+ if(!son){const g=R.filter(q=>(q.top+q.bottom)/2<y).length,r=n-1-tire.i;if(g!=r&&g!=r+1)tire.cible={entre:g};return}
+ const j=D.sons[tire.i].piste??0,seul=!D.sons.some((s,q)=>q!=tire.i&&(s.piste??0)==j),bord=R.findIndex(q=>y<q.top+7);let g=bord<0?(y>R[n-1].bottom-7?n:-1):bord&&y<R[bord-1].bottom-7?-1:bord;
+ if(g>=0){if(!(seul&&(g==j||g==j+1)))tire.cible={entre:g}}else{g=R.findIndex(q=>y<q.bottom);if(g!=j)tire.cible={sur:g}}}
+function montreCible(){const m=document.getElementById('e-ici');if(!tire?.vertical||!m)return;const son=tire.k=='son',L=[...$('e-lignes').querySelectorAll(son?'[data-ls]':'[data-le]')],c=tire.cible,
+ b=$('e-lignes').querySelector(son?`[data-f=son][data-i="${tire.i}"]`:`[data-le="${tire.i}"]`);if(b){b.style.transform=`translateY(${tire.y-tire.y0+$('e-frise').scrollTop-tire.defile}px)`;b.classList.add('porte')}
+ L.forEach((l,j)=>l.classList.toggle('vise',c?.sur==j));m.hidden=c?.entre==null;if(!m.hidden){const l=L[Math.min(c.entre,L.length-1)];m.style.top=l.offsetTop+(c.entre==L.length?l.offsetHeight:0)-2+'px'}}
+function depose(){const c=tire.cible,i=tire.i;if(!c)return;
+ if(tire.k=='son'){const s=D.sons[i];if(c.entre!=null){D.sons.forEach(q=>{if((q.piste??0)>=c.entre)q.piste=(q.piste??0)+1});s.piste=c.entre}else s.piste=c.sur;return}
+ const L=D.scene.elements,o=L[i];let a=L.length-c.entre;if(i<a)a--;L.splice(i,1);L.splice(a,0,o);if(L[a+1]&&!L[a+1].devant)o.devant=0;else if(L[a-1]?.devant)o.devant=1;sel={k:'el',i:a}}
+// près du haut ou du bas, la frise défile toute seule
+function suisBord(){if(!enLigne())return;const moi=tire,f=$('e-frise');moi.defile=f.scrollTop;const pas=()=>{if(tire!=moi)return;if(moi.vertical){const q=f.getBoundingClientRect(),d=moi.y<q.top+40?-5:moi.y>q.bottom-22?5:0,av=f.scrollTop;if(d)f.scrollTop+=d;if(f.scrollTop!=av){vise();montreCible()}}requestAnimationFrame(pas)};requestAnimationFrame(pas)}
+addEventListener('pointermove',e=>{if(!tire||e.pointerId!=tire.id)return;const{k,i,t0,v}=tire;if(k=='tete')return va(tempsA(e));const X=e.clientX-tire.x0,Y=e.clientY-tire.y0;tire.y=e.clientY;
+ if(!tire.bouge){if(Math.hypot(X,enLigne()?Y:0)<5)return;tire.bouge=true;tire.droit=enLigne()&&Math.abs(Y)>Math.abs(X);if(src){arrete();voir()}}
+ if(enLigne()&&Math.abs(Y)>(tire.droit?5:14))tire.vertical=true;if(tire.droit&&Math.abs(X)>24)tire.droit=false; // parti tout droit vers le haut ou le bas : l'heure ne bouge pas
+ vise();if(k=='ligne')return montreCible();const d=tire.droit?0:tempsA(e)-t0;D.fin=tire.fin;const dur=met().dur;if(tire.droit&&!tire.decale)return montreCible();tire.decale=true;
  if(k=='fin'){D.fin=arr(borne(v+d,0,15))}else if(k=='phrase'){const x=arr(borne(v+d,0,10));if(i)D.phrases[i-1].pause=x;else D.debut=x}
  else if(k=='son')poseSon(D.sons[i],aimant(v+d));else if(k=='public'){if(v!=null)D.scene.public[i].t=ancre(borne(aimant(v+d),0,dur-.1))}
  else if(k=='kf'){const o=D.scene.elements[i];o.etapes[tire.n].t=ancre(borne(aimant(v+d),.05,dur-.1))}
  else{const o=D.scene.elements[i],{bord,de,a,et}=tire;if(bord=='de'){const x=aimant(borne(de+d,0,a-.2));if(x<.05)delete o.de;else o.de=ancre(x)}else if(bord=='a'){const x=aimant(borne(a+d,de+.2,dur));if(x>dur-.06)delete o.a;else o.a=ancre(x)}
   else{const x=aimant(de+d),q=x-de;if(o.de)o.de=ancre(borne(x,.05,dur-.2));if(o.a)o.a=ancre(borne(a+q,.2,dur));o.etapes.forEach((s,j)=>{if(et[j]!=null)s.t=ancre(borne(et[j]+q,.05,dur-.1))})}}
  applique();voir();frise()});
-const finTire=e=>{if(!tire||e.pointerId!=tire.id)return;const b=tire.bouge,auBout=tire.k=='fin'&&D.fin<=finMini()+.01;tire=null;if(b)dit(auBout?'La fin s’arrête au dernier élément posé sur la frise.':'');if(b){change();fiche()}};addEventListener('pointerup',finTire);addEventListener('pointercancel',finTire);
+const finTire=e=>{if(!tire||e.pointerId!=tire.id)return;const b=tire.bouge,auBout=tire.k=='fin'&&D.fin<=finMini()+.01;if(b&&e.type=='pointerup')depose();if(b&&tire.k=='ligne'){tueClic=true;setTimeout(()=>tueClic=false)}tire=null;if(b)dit(auBout?'La fin s’arrête au dernier élément posé sur la frise.':'');if(b){change();fiche()}};addEventListener('pointerup',finTire);addEventListener('pointercancel',finTire);
 $('e-lignes').addEventListener('click',e=>{const c=e.target.closest('[data-ch]');if(!c)return;const o=D.scene.elements[+c.dataset.ch],R=rep(),de=debutElement(o,R),a=finElement(o,R);if(ici<de||ici>=a)va(de+(DUREES[o.entree]||0)+.01);choisis('el',+c.dataset.ch)});
 // ---------- la fiche de droite
 const opt=(l,v)=>Object.entries(l).map(([k,n])=>`<option value="${k}" ${k==v?'selected':''}>${ech(n)}</option>`).join(''),champ=(n,h)=>`<label class="champ">${n}${h}</label>`,liste=(n,c,l,v)=>champ(n,`<select data-in="${c}">${opt(l,v)}</select>`),texte=(n,c,v,max,ph='')=>champ(n,`<input type="text" data-in="${c}" value="${ech(v)}" maxlength="${max}" placeholder="${ech(ph)}">`);
@@ -189,7 +221,8 @@ function fiche(){const F=$('e-fiche'),o=choisi(),act=document.activeElement,foye
  else{const E=etatIci(o),x=o.etapes[E.i],n=o.etapes.length,ordre=chrono(o.etapes,rep()),j=ordre.findIndex(q=>q.i==E.i),P=o.type=='perso',tt=o.type=='texte',plein=o.type=='effet';
   h=`<h2>${ech(nomDe(o))}</h2>`;
   if(tt)h+=`<label class="champ">Texte<textarea data-in="o.texte.fr" maxlength="80">${ech(o.texte.fr)}</textarea></label>${texte('En anglais','o.texte.en',o.texte.en,80,DESSINS[o.texte.fr]||'')}${couleurs('Couleur','o.couleur',o.couleur)}`;
-  if(o.quoi=='interdit')h+=liste('Ce qui est interdit','o.dans',Object.fromEntries(Object.entries(SC.objets).filter(([k])=>k!='interdit')),o.dans);
+  if(o.quoi=='interdit')h+=liste('Ce qui est interdit','o.dans',Object.fromEntries(Object.entries(SC.objets).filter(([k])=>!k.startsWith('interdit')&&k!='cage')),o.dans);
+  if(o.quoi=='cage')h+=liste('Enfermer','cage',{'':'Choisis quelqu’un',...Object.fromEntries(D.scene.elements.map((q,i)=>[i,q]).filter(([,q])=>q.type=='perso').map(([i,q])=>['n'+i,nomDe(q)]))},'')+'<small>La cage vient se placer autour. Pour l’en sortir, déplace le personnage ou la cage.</small>';
   if(o.type=='canape')h+=[0,1].map(i=>liste(i?'À droite':'À gauche','assis.'+i,{rien:'Personne',...Object.fromEntries(Object.keys(QUI).map(k=>[k,SC.personnages[k]]))},o.assis?.[i])).join('');
   if(o.quoi=='compose'){const l=o.look;h+=plus('Son apparence',liste('Coiffure','o.look.coiffure',SC.coiffures,l.coiffure)+liste('Peau','o.look.peau',{clair:'Claire',mat:'Mate',fonce:'Foncée'},l.peau)+couleurs('Cheveux','o.look.cheveux',l.cheveux)+couleurs('Haut','o.look.haut',l.haut)+couleurs('Bas','o.look.bas',l.bas)+Object.entries({rayures:'Rayures',moustache:'Moustache',barbe:'Barbe blanche',lunettes:'Lunettes',bretelles:'Bretelles',noeud:'Nœud papillon'}).map(([k,n])=>cocher(n,'o.look.'+k,l[k])).join(''))}
   if(!['secousse','nuit','confettis'].includes(o.quoi)){
@@ -203,13 +236,15 @@ function fiche(){const F=$('e-fiche'),o=choisi(),act=document.activeElement,foye
   if(o.quoi!='secousse')h+=`<section><h3>Arrivée et départ</h3>${o.de?liste('Il arrive','o.entree',cote(),o.entree):'<small>Présent dès le début.</small>'}<div class="rang"><button data-act="arrive">Arrive ici</button>${o.de?'<button data-act="des-debut">Dès le début</button>':''}</div>${o.a?liste('Il part','o.sortie',cote(),o.sortie):'<small>Reste jusqu’à la fin.</small>'}<div class="rang"><button data-act="part">Part ici</button>${o.a?'<button data-act="reste">Reste jusqu’à la fin</button>':''}</div></section>`;
   h+=`<section><div class="rang">${plein&&o.quoi=='secousse'?'':`<button data-act="avant" ${sel.i<D.scene.elements.length-1||!o.devant?'':'disabled'}>Vers l’avant</button><button data-act="arriere" ${sel.i||o.devant?'':'disabled'}>Vers l’arrière</button>`}<button data-act="double">Dupliquer</button><button class="danger" data-act="supprime">Supprimer</button></div></section>`}
  const y=F.scrollTop;F.innerHTML=h;F.scrollTop=y;if(foyer)F.querySelector(`[data-set="${foyer[0]}"][data-v="${foyer[1]}"]`)?.focus()}
+// la cage prend la place et la taille du personnage, et passe juste devant lui
+function enferme(i){const L=D.scene.elements,c=choisi(),q=L[i];if(!q)return;let z=etapeIci(q);const x=stable(c);z=etapeIci(q);x.x=z.x;x.s=z.s;x.y=Math.round(z.y-210*z.s);c.devant=q.devant?1:0;L.splice(L.indexOf(c),1);L.splice(L.indexOf(q)+1,0,c);sel={k:'el',i:L.indexOf(c)};dit(nomDe(q)+' est dans la cage.')}
 const finSur=()=>{const f=D.scene.fin;if(!f)return'lumiere';const i=D.scene.elements.findIndex(o=>{const p=cible(o);return Math.abs(p[0]-f[0])<3&&Math.abs(p[1]-f[1])<3});return i<0?'lumiere':i};
 const cible=o=>{const x=chrono(o.etapes,rep()).at(-1).x;return[Math.round(borne(x.x,0,1440)),Math.round(borne(o.type=='perso'?x.y-235*x.s:o.type=='canape'?x.y-170*x.s:x.y,0,1080))]};
 function regleValeur(c,v){const[r,...l]=c.split('.');
- if(r=='fin'){if(v=='lumiere')delete D.scene.fin;else D.scene.fin=cible(D.scene.elements[v]);return}if(r=='assis'){const o=choisi();o.assis??=['rien','rien'];o.assis[l[0]]=v;return}
+ if(r=='fin'){if(v=='lumiere')delete D.scene.fin;else D.scene.fin=cible(D.scene.elements[v]);return}if(r=='cage'){if(v)enferme(+v.slice(1));return}if(r=='assis'){const o=choisi();o.assis??=['rien','rien'];o.assis[l[0]]=v;return}
  let o={d:D,o:choisi(),p:choisi(),s:choisi(),pub:choisi()}[r];if(r=='et'){o=stable(choisi());if(l[0]=='geste'&&v=='libre'&&!o.mains){const p=dansLa(POSES,o.geste,'bras')(ici,.4,o);o.mains=[p.L.h,p.R.h].map(h=>h.map(Math.round))}}
  const suivi=finSur(),k=l.pop();for(const x of l)o=o[x]??={};if(k=='n')v=+v;if(v===false)delete o[k];else o[k]=v;if(suivi!='lumiere'&&r=='et')D.scene.fin=cible(D.scene.elements[suivi])}
-$('e-fiche').addEventListener('input',e=>{const x=e.target,c=x.dataset.in;if(!c||x.tagName=='SELECT'||x.type=='checkbox')return;let v=x.dataset.nb?+x.value:x.value;if(x.tagName=='TEXTAREA')v=v.replace(/\n/g,' ');regleValeur(c,v);if(x.dataset.nb)x.nextElementSibling.textContent=String(arr(v)).replace('.',',')+x.dataset.u;arrete();applique();voir();frise();sauve()});
+$('e-fiche').addEventListener('input',e=>{const x=e.target,c=x.dataset.in;if(!c||x.tagName=='SELECT'||x.type=='checkbox')return;let v=x.dataset.nb?+x.value:x.value;if(x.tagName=='TEXTAREA')v=v.replace(/\n/g,' ');regleValeur(c,v);if(x.dataset.nb)x.nextElementSibling.textContent=String(arr(v)).replace('.',',')+x.dataset.u;arrete();applique();voir();frise();sauve();clearTimeout(frappe);frappe=setTimeout(memorise,700)});
 $('e-fiche').addEventListener('change',e=>{const x=e.target,c=x.dataset.in;if(!c)return;if(x.tagName=='SELECT'||x.type=='checkbox'){regleValeur(c,x.type=='checkbox'?x.checked:x.value);change();fiche()}else memorise()});
 // ---------- fichiers : voix, sons, ZIP
 const enB64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
@@ -238,7 +273,7 @@ async function ouvre(f){const b=await f.arrayBuffer(),u=new Uint8Array(b);let F;
  for(const k in F){const m=k.startsWith(R)&&/^sons\/([\w-]+)\.(mp3|wav)$/.exec(k.slice(R.length));if(m){const x=await son(k);sons[m[1]]={b64:x.b64,dur:x.b.duration}}}
  const vieux=PROPRES;PROPRES=sons;let N;try{N=nettoie(d)}catch(e){PROPRES=vieux;throw Error('regle.json est mal formé')}const voix={};D=N;numerote();for(let i=0;i<D.phrases.length;i++)for(const l of['fr','en'])for(const x of['mp3','wav']){const y=F[`${R}voix/${l}/${i+1}.${x}`];if(y){try{await poseVoix(D.phrases[i]._id+l,y.buffer.slice(y.byteOffset,y.byteOffset+y.byteLength))}catch(e){dit(`Phrase ${i+1} : ${e.message}`)}break}}
  commence();dit('Règle ouverte.')}
-function commence(){sel=null;arrete();passe=[];rang=-1;applique();ici=Math.min(kDe(1)/12,met().dur-.1);change();boite();fiche()}
+function commence(){sel=null;arrete();passe=[];rang=-1;rangeCouches();applique();rangePistes();ici=Math.min(kDe(1)/12,met().dur-.1);change();boite();fiche()}
 async function exemple(){PROPRES={};V={};D=nettoie(copie(EXEMPLE.regle));numerote();for(let i=0;i<D.phrases.length;i++)for(const l of['fr','en'])if(EXEMPLE.voix[l]?.[i])await poseVoix(D.phrases[i]._id+l,octets(EXEMPLE.voix[l][i]));commence()}
 // ---------- contrôle avant de proposer (GitHub refait les mêmes contrôles, avec kit.py)
 function controle(){const E=[],R=[],p=propre(),v0=EXEMPLE.voix.fr;if(!p.nom.fr)E.push('Donne un nom à la règle.');if(!p.description.fr)E.push('Écris une petite description.');const pris=[...Object.keys(DRAW).filter(k=>k!=VU&&!MAISON[k]),'vetements','roue','mineurs'];if(pris.includes(slug(p.nom.fr)))E.push('Ce nom est déjà celui d’une règle du film.');
@@ -284,16 +319,16 @@ const ACT={
 // une ligne de la frise à la fois ; les textes et ce qu'on avance tout devant passent aussi devant le rideau
 function couche(d){const L=D.scene.elements,i=sel.i,o=L[i],v=L.map((x,j)=>j).filter(j=>!!L[j].devant==!!o.devant),p=v.indexOf(i)+d;if(p<0||p>=v.length){if(d>0&&!o.devant)o.devant=1;else if(d<0&&o.devant)o.devant=0;else return dit(d>0?'Il est déjà tout devant.':'Il est déjà tout derrière.')}else{L.splice(i,1);L.splice(v[p],0,o)}sel.i=L.indexOf(o);change();fiche()}
 document.addEventListener('click',e=>{if(tueClic){e.stopPropagation();e.preventDefault();return}const b=e.target.closest('#ed button,#retour button');if(!b)return;const d=b.dataset;if(d.act)ACT[d.act](b);else if(d.onglet){onglet=d.onglet;boite();$('e-onglets').querySelector('[aria-selected=true]').focus()}else if(d.ecoute)ecoute(PROPRES[d.ecoute]?.b64??KIT[d.ecoute],b);else if(d.pion){arrete();ajoute(d.pion,d.quoi)}else if(d.set){regleValeur(d.set,d.v);change();fiche()}},true);
-document.addEventListener('keydown',e=>{if(!document.body.classList.contains('edition')||$('e-dialogue').open)return;const x=e.target,ecrit=x.matches('textarea,input[type=text],select'),c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
- if(c&&k=='z'&&!ecrit){e.preventDefault();voyage(e.shiftKey?1:-1)}else if(c&&k=='y'&&!ecrit){e.preventDefault();voyage(1)}else if(ecrit)return;else if(c&&k=='d'&&(sel?.k=='el'||sel?.k=='son')){e.preventDefault();ACT.double()}else if(c)return;
+document.addEventListener('keydown',e=>{if(!document.body.classList.contains('edition')||$('e-dialogue').open)return;const x=e.target,ecrit=x.matches('textarea,input[type=text],select'),texte_=x.matches('textarea,input[type=text]'),c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(micro)return;if(c&&k=='z'){e.preventDefault();voyage(e.shiftKey?1:-1)}else if(c&&k=='y'){e.preventDefault();voyage(1)}else if(texte_||ecrit)return;else if(c&&k=='d'&&(sel?.k=='el'||sel?.k=='son')){e.preventDefault();ACT.double()}else if(c)return;
  else if(k==' '&&!x.closest('button,summary,input')){e.preventDefault();ACT.lire()}else if((k=='delete'||k=='backspace')&&sel){e.preventDefault();ACT.supprime()}else if(k=='escape'&&sel)choisis(null)
  else if(k.startsWith('arrow')&&x.type!='range'){const p=e.shiftKey?40:10,v={arrowleft:[-p,0],arrowright:[p,0],arrowup:[0,-p],arrowdown:[0,p]}[k];e.preventDefault();if(sel?.k=='el'){const s=stable(choisi());s.x+=v[0];s.y+=v[1];change()}else if(v[0])va(ici+Math.sign(v[0])*(e.shiftKey?.5:1/12)+.001)}});
 $('e-zoom').oninput=e=>{zoom=+e.target.value;frise()};$('e-st').onchange=e=>{choix.st=e.target.checked?LG:'non';voir()};
 $('e-lg').onchange=e=>{arrete();choix.langue=e.target.value;affiche();titre();charge();choix.st=$('e-st').checked?LG:'non';applique();change();fiche()};
 // au prochain affichage, pour ne pas changer la taille pendant qu'on la mesure
 const surTaille=(x,f)=>new ResizeObserver(()=>requestAnimationFrame(()=>{if(D&&document.body.classList.contains('edition'))f()})).observe(x);surTaille($('e-frise'),()=>{flou();frise();poignee()});surTaille($('ecran'),poignee);
-addEventListener('beforeunload',()=>{if(D)range_('readwrite',s=>s.put({D,V,PROPRES},'brouillon')).catch(()=>{})});
+addEventListener('beforeunload',()=>{if(D)range_('readwrite',s=>s.put({D,V,PROPRES,passe,rang},'brouillon')).catch(()=>{})});
 // ---------- départ : le brouillon de la dernière fois, sinon l'exemple
 (async()=>{let b=null;try{b=await range_('readonly',s=>s.get('brouillon'))}catch{}
  $('e-cadre').append($('ecran'));$('tube').after(poignees);garde_=choix.st;$('e-lg').value=LG;choix.st=LG;
- try{if(!b?.D)throw 0;PROPRES=b.PROPRES||{};V=b.V||{};const ids=b.D.phrases.map(p=>p._id);D=nettoie(b.D);D.phrases.forEach((p,i)=>p._id=ids[i]);commence();dit('Ta règle est là où tu l’avais laissée.')}catch(e){await exemple();dit('Voici un exemple. Appuie sur Lire, puis change tout ce que tu veux.')}})();
+ try{if(!b?.D)throw 0;PROPRES=b.PROPRES||{};V=b.V||{};D=relit(b.D);const vieux=Array.isArray(b.passe)&&b.passe.every(x=>typeof x?.d=='string'&&x.v&&x.p)&&b.passe[b.rang]?b:null;commence();if(vieux){passe=vieux.passe;rang=vieux.rang;memorise()}dit('Ta règle est là où tu l’avais laissée.')}catch(e){await exemple();dit('Voici un exemple. Appuie sur Lire, puis change tout ce que tu veux.')}})();

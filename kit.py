@@ -116,6 +116,7 @@ def verifie(i,complet=True): # (erreurs, remarques)
         if not(m in('debut','fin') or nb(m) and 0<=m<=1):E.append(f'son {n} : « moment » vaut "debut", "fin" ou un nombre entre 0 et 1')
         for k,a,z in(('decalage',-10,15),('volume',0,1.5)):
             if k in s and not(nb(s[k]) and a<=s[k]<=z):E.append(f'son {n} : « {k} » est un nombre entre {a} et {z}')
+        if 'piste' in s and not(isinstance(s['piste'],int) and 0<=s['piste']<=40):E.append(f'son {n} : « piste » est un nombre entier entre 0 et 40')
     propres=glob.glob(ch(D+'sons/*'))
     if propres and not txt(d.get('credits')):E.append('« credits » : indique d\'où viennent tes sons (site, auteur, licence)')
     T=d.get('textes',{})

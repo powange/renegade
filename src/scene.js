@@ -109,7 +109,7 @@ function etat(o,t,r){const E=chrono(o.etapes,r);let i=E.findLastIndex(x=>x.t<=t)
  const e={cur,prec,i:cur.i,u,x:v('x',720),y:v('y',852),s:v('s',1),r:v('r',0),m:u<.5&&P?P.m:x.m,allure:x.allure||'marche',va:P&&u<1&&Math.hypot(x.x-P.x,x.y-P.y)>24?(x.x<P.x?-1:1):0,arrive:cur.t+d};
  if(e.va&&['saut','pirouette'].includes(e.allure)){e.y-=(120+Math.abs(x.x-P.x)*.35)*4*u*(1-u);e.vole=1}return e}
 const DUREES={rien:0,surgit:.25,fondu:.35,gauche:.8,droite:.8,haut:.4,bas:.4};
-function element(o,t,r,c,i){
+function element(o,t,r,c,i,arriere){
  const de=debutElement(o,r),a=finElement(o,r);if(t<de||t>=a||o.quoi=='secousse')return'';
  const e=etat(o,t,r);let k=1,op=1;const pers=o.type=='perso',bord=pers||o.type=='canape'?190*e.s:260*e.s;
  const passe=(p,u,sortie)=>{ // u : 0 dehors, 1 en place
@@ -119,14 +119,15 @@ function element(o,t,r,c,i){
  if(o.de&&dE&&t<de+dE)passe(o.entree,cl((t-de)/dE),false);if(o.a&&dS&&t>a-dS)passe(o.sortie,cl((a-t)/dS),true);
  let s;if(pers)s=perso(o,e,t,c);else if(o.type=='canape')s=canape(o,e,t,c);else{
   const[x,y,ro,z]=o.type=='effet'?[0,0,0,1]:dansLa(BOUGE,e.cur.x.geste,'fixe')(t),plein=['confettis','rayons','nuit'].includes(o.quoi),ph=o.quoi=='confettis'?[0,0]:[e.x+x,e.y+y];
-  s=G(...ph,plein?0:e.r+ro,plein?1:`${(e.m&&o.type!='texte'?-1:1)*e.s*z} ${e.s*z}`,o.type=='objet'?dansLa(OBJETS,o.quoi,'balle')(t,o):o.type=='texte'?dansLa(TEXTES_DESSINES,o.quoi,'simple')(o):dansLa(EFFETS,o.quoi,'etoiles')(t,Math.max(0,t-Math.max(0,de)),o,e))}
+  s=G(...ph,plein?0:e.r+ro,plein?1:`${(e.m&&o.type!='texte'?-1:1)*e.s*z} ${e.s*z}`,o.type=='objet'?dansLa(OBJETS,o.quoi,'balle')(t,o,arriere):o.type=='texte'?dansLa(TEXTES_DESSINES,o.quoi,'simple')(o):dansLa(EFFETS,o.quoi,'etoiles')(t,Math.max(0,t-Math.max(0,de)),o,e))}
  if(pers&&e.r)s=`<g transform="rotate(${e.r} ${e.x} ${e.y-180*e.s})">${s}</g>`;
  if(k!=1)s=k<=0?'':`<g transform="translate(${e.x} ${e.y}) scale(${k}) translate(${-e.x} ${-e.y})">${s}</g>`;
+ if(arriere)return`<g pointer-events="none"${op<1?` opacity="${op.toFixed(2)}"`:''}>${s}</g>`;
  return`<g data-el="${i}"${o.type=='effet'&&['confettis','rayons','nuit'].includes(o.quoi)?' pointer-events="none"':''}${op<1?` opacity="${op.toFixed(2)}"`:''}>${s}</g>`}
 // ---------- l'image entière
 function dessineScene(S,t,r){
- const c={parle:r.parle(t)},els=S.elements||[],couche=d=>els.map((o,i)=>!!o.devant==d?element(o,t,r,c,i):'').join(''),fond=s=>`<g pointer-events="none">${s}</g>`;
+ const c={parle:r.parle(t)},els=S.elements||[],couche=d=>els.map((o,i)=>!!o.devant==d?element(o,t,r,c,i):'').join(''),cages=()=>els.map((o,i)=>o.type=='objet'&&o.quoi=='cage'?element(o,t,r,c,i,1):'').join(''),fond=s=>`<g pointer-events="none">${s}</g>`;
  const P=chrono(S.public||[],r),j=P.findLastIndex(x=>x.t<=t),n=k=>k<0?0:cl(+P[k].x.n||0),up=j<0?0:mix(n(j-1),n(j),ease((t-P[j].t)/.25));
- let s=fond(set(S.lumiere??620))+couche(false)+fond(curtain())+couche(true)+fond(crowd(t,up));
+ let s=fond(set(S.lumiere??620))+cages()+couche(false)+fond(curtain())+couche(true)+fond(crowd(t,up));
  for(const o of els)if(o.quoi=='secousse'&&o.type=='effet')s=shake(t-Math.max(0,debutElement(o,r)),s);
  const[x,y]=S.fin||[S.lumiere??620,600];return s+(RIDEAU?fond(irisIO(t,r.dur,x,y)):'')}

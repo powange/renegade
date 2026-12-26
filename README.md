@@ -87,7 +87,7 @@ Pour la retirer : supprimer son dossier.
 | `src/maison.js` | l'ajout des règles maison et le mélange de leur son dans le navigateur |
 | `kit.py`, `src/atelier.js`, `src/kit.html` | les outils pour créer une règle : atelier, voix, vérification, page du kit |
 | `src/editeur.js`, `src/editeur.css` | l'atelier, l'éditeur visuel (`python3 build.py --editeur editeur.html`) |
-| `src/scene.js`, `src/scene.json` | le dessin des règles faites dans l'atelier, et la liste des gestes, objets et effets |
+| `src/scene.js`, `src/objets.js`, `src/scene.json` | le dessin des règles faites dans l'atelier, celui des objets, et la liste des gestes, objets et effets |
 | `sons.py`, `sons/` | les bruitages du kit, un fichier par son |
 | `audio.py`, `sfx.py` | le montage du son et les bruitages |
 | `voix/` | les phrases enregistrées (anglais dans `voix/en/`) ; textes lus par la voix dans `textes.json` |

@@ -53,3 +53,6 @@ details summary{cursor:pointer;font:400 15px Lil,sans-serif;padding:4px 0}detail
 @media(max-width:1400px) and (min-width:901px){#e-haut{gap:6px;padding:8px 10px}#e-haut h1{font-size:21px}#ed #e-haut button{padding:0 9px;font-size:14px}#ed{grid-template-columns:220px minmax(0,1fr) 290px}#e-lecture{gap:8px;padding:0 10px 8px}#e-lecture output{min-width:104px;font-size:15px}}
 @media(max-height:800px) and (min-width:901px){#e-frise{height:186px}#e-cadre{margin:9px 9px 4px}}
 @media(max-width:900px){body.edition{height:auto;overflow:auto}#ed{height:auto;grid-template:auto auto auto auto auto/minmax(0,1fr);grid-template-areas:"haut" "scene" "frise" "outils" "fiche"}#e-cadre{container-type:inline-size;height:75vw}#e-cadre #ecran{width:100cqw}#e-outils{border:0;max-height:46vh}#e-fiche{border:0;border-top:4px solid var(--ink)}#e-petit{display:block;font-size:13px;color:#f6efdc;width:100%}#e-boite{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+#e-ici{position:absolute;left:0;right:0;height:5px;background:var(--red);z-index:8;pointer-events:none}
+.li.vise{background:#dcae4f88}.porte{z-index:5;opacity:.85;pointer-events:none}.li.porte{position:relative;background:var(--pale);box-shadow:0 3px 9px #0005}#ed .li>button.nom{cursor:grab;user-select:none}
+#e-lignes{overflow:clip}
