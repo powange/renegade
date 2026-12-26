@@ -4,7 +4,7 @@ Le dessin animé qui explique les règles d'une Renegade, à lancer en début de
 
 Le film existe en français et en anglais, avec des sous-titres facultatifs en français, anglais ou espagnol. **Exporter en MP4** crée un fichier vidéo avec les réglages choisis (1440 × 1080, 24 images/s, H.264 et AAC, environ 6 Mbit/s).
 
-Tout tient dans une seule page web : aucun service externe, aucun cookie, aucune donnée envoyée. Le choix des règles reste dans le navigateur.
+Tout tient dans une seule page web : aucun service externe, aucun cookie, aucune donnée envoyée. Le choix des règles reste dans le navigateur. Seule exception : dans l'atelier, « Demander la voix du présentateur » passe par GitHub.
 
 ## Mettre en ligne avec Portainer
 
@@ -61,6 +61,14 @@ L'export MP4 se fait dans le navigateur, sans rien envoyer, et marche aussi avec
 Tout le monde peut proposer une règle, sans toucher au reste du film : [le tutoriel](CREER-UNE-REGLE.md) explique tout, du premier essai à la proposition. Les bruitages et les dessins réutilisables sont sur la page `kit.html` du site.
 
 Le plus simple est l'atelier, `editeur.html` sur le site : un éditeur visuel, sans code. Sa règle est un dossier comme les autres, où `regle.json` contient la scène (`"scene"`) à la place de `dessin.js`.
+
+### Les voix demandées depuis l'atelier
+
+Le bouton « Demander la voix du présentateur » prépare un ticket GitHub. `.github/workflows/voix.yml` génère alors trois versions de chaque phrase (`voix/demande.py`), les range 30 jours sur la branche `voix`, répond et ferme le ticket. L'atelier vient les chercher tout seul.
+
+- Limites : 6 phrases de 200 caractères par demande, 10 demandes par jour et par personne. Le texte et la voix sont publics.
+- Pour valider chaque demande avant qu'elle parte : mettre `VALIDATION: 'oui'` dans `voix.yml`. Il faut alors poser l'étiquette `voix-ok` sur le ticket. Les demandes du propriétaire du dépôt partent toujours toutes seules.
+- Pour tout arrêter : **Actions → Voix demandée depuis l'atelier → Disable workflow**. Pour effacer une voix : supprimer son fichier dans la branche `voix`.
 
 ### Accepter une règle proposée
 

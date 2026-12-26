@@ -1,0 +1,122 @@
+name: Voix demandée depuis l'atelier
+
+# L'atelier prépare un ticket « Voix : … » ; ce workflow génère les phrases, les range sur la branche « voix » et répond dans le ticket.
+# Le texte vient de n'importe qui : il n'est lu que par voix/demande.py, jamais recopié dans une commande, et jamais avec un droit d'écriture pendant la génération.
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions: {}
+
+env:
+  # non : tout part tout seul. oui : les demandes des autres attendent l'étiquette voix-ok, que seul le propriétaire du dépôt peut poser.
+  VALIDATION: 'non'
+  GH_REPO: ${{ github.repository }}
+  TICKET: ${{ github.event.issue.number }}
+
+jobs:
+  lire:
+    if: "startsWith(github.event.issue.title, 'Voix : ') && (github.event.action == 'opened' || github.event.label.name == 'voix-ok')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      suite: ${{ steps.lire.outputs.suite }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Contrôler la demande
+        id: lire
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 voix/demande.py lire
+      - name: Répondre
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUITE: ${{ steps.lire.outputs.suite }}
+          RAISON: ${{ steps.lire.outputs.raison }}
+        run: |
+          case "$SUITE" in
+            refus) gh issue comment "$TICKET" --body "$RAISON"; gh issue close "$TICKET" --reason 'not planned' ;;
+            attente)
+              gh label create voix-ok --color DCAE4F --description 'Lance la génération de la voix' 2>/dev/null || true
+              gh issue comment "$TICKET" --body "Demande bien reçue. Elle partira dès que le propriétaire du projet l'aura validée (en ajoutant l'étiquette \`voix-ok\`). Tu peux fermer l'atelier : il cherchera ta voix quand tu le rouvriras dans le même navigateur." ;;
+          esac
+
+  generer:
+    needs: lire
+    if: needs.lire.outputs.suite == 'go'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        prise: [1, 2, 3]
+    env:
+      HF_HOME: ${{ github.workspace }}/modele
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        id: python
+        with:
+          python-version: '3.12'
+      - name: Reprendre les outils et le modèle déjà téléchargés
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            outils
+            modele
+          key: voix-qwen-tts-0.1.1-py${{ steps.python.outputs.python-version }}
+      - name: Installer les outils et le modèle
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          python -m venv outils
+          outils/bin/pip install -q --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          outils/bin/pip install -q --no-cache-dir qwen-tts==0.1.1
+          outils/bin/python -c "from huggingface_hub import snapshot_download as d;d('Qwen/Qwen3-TTS-12Hz-1.7B-Base')"
+      - name: ffmpeg
+        run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends ffmpeg)
+      - name: Générer les phrases
+        run: outils/bin/python voix/demande.py generer ${{ matrix.prise }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prise-${{ matrix.prise }}
+          path: sortie/
+          retention-days: 3
+
+  ranger:
+    needs: [lire, generer]
+    if: always() && needs.lire.outputs.suite == 'go'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: prise-*
+          path: sortie
+          merge-multiple: true
+      - name: Ranger les voix
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 voix/demande.py ranger
+      - name: Prévenir
+        run: |
+          gh issue comment "$TICKET" --body "Tes voix sont prêtes. Reviens dans l'atelier : elles arrivent toutes seules, avec trois versions au choix sous chaque phrase. Elles restent disponibles 30 jours."
+          gh issue close "$TICKET"
+      - name: Prévenir en cas d'échec
+        if: failure()
+        run: gh issue comment "$TICKET" --body "La génération n'a pas marché. Tu peux envoyer une nouvelle demande depuis l'atelier, ou enregistrer ta voix au micro."

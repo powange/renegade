@@ -5,3 +5,4 @@ __pycache__/
 out/**/*.wav
 s/
 regles/*/voix/*/prises/
+/sortie/

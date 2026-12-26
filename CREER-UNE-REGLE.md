@@ -72,13 +72,17 @@ Tant qu'une phrase n'a pas de voix, l'atelier estime sa durée. Tu peux donc com
 
 Dans l'atelier, **Enregistrer au micro** sous chaque phrase. Le film lui donne le son du vieux poste, et la met au même volume que le reste. Tu peux aussi déposer tes propres fichiers `1.mp3` ou `1.wav` dans `voix/fr/`.
 
-### Avec la voix du film
+### Avec la voix du film, sans rien installer
+
+Dans [l'atelier](https://renegade.juggling-convention.com/editeur.html), clique sur une phrase, puis sur **Demander la voix du présentateur**. Une demande GitHub s'ouvre, déjà remplie : il suffit de l'envoyer (compte gratuit). GitHub génère trois versions de chaque phrase, et l'atelier les récupère tout seul. Une demande contient six phrases au plus, et tout le monde peut la lire.
+
+### Avec la voix du film, sur ton ordinateur
 
 > Règle faite dans l'atelier ? Installe d'abord le kit ([étape 1](#1-installer)), décompresse ta règle dans le dossier `regles/`, puis suis les étapes ci-dessous. Tu peux ensuite reprendre les fichiers de `voix/fr/` dans l'atelier avec « Choisir un fichier ».
 
 La voix du présentateur est une voix de synthèse. Ton ordinateur peut lui faire dire tes phrases, sans service en ligne et sans compte.
 
-Il faut environ 12 Go de disque et 8 Go de mémoire. Une carte graphique NVIDIA accélère beaucoup, mais n'est pas obligatoire : sans elle, compte de quelques secondes à une minute ou deux par phrase, selon l'ordinateur.
+Il faut environ 12 Go de disque et 8 Go de mémoire (16 Go sur un processeur d'avant 2022 environ, sans carte graphique). Une carte graphique NVIDIA accélère beaucoup, mais n'est pas obligatoire : sans elle, compte de quelques secondes à une minute ou deux par phrase, selon l'ordinateur.
 
 ```
 python3 -m venv outils
