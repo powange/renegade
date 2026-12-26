@@ -1,0 +1,24 @@
+{
+ "prise": 1,
+ "processeur": "AMD EPYC 7763 64-Core Processor",
+ "coeurs": 4,
+ "format": "float32",
+ "chargement": 4.8,
+ "phrases": [
+  {
+   "texte": "Nouvelle règle de la Renegade : ce soir, on applaudit même les chutes !",
+   "son": 4.5,
+   "calcul": 50.2
+  },
+  {
+   "texte": "Si votre massue atterrit dans le public, vous allez la chercher vous-même. Et vous dites pardon !",
+   "son": 4.6,
+   "calcul": 51.1
+  },
+  {
+   "texte": "Et si personne ne rit, ce n'est pas grave ! Le canapé, lui, vous aimera toujours !",
+   "son": 4.1,
+   "calcul": 46.5
+  }
+ ]
+}
