@@ -2,7 +2,9 @@
 
 Une règle maison est une courte séquence du film : quelques phrases, des bruitages, une animation. Elle s'ajoute à la liste avec son interrupteur, se déplace comme les autres, et suit dans les sous-titres et l'export MP4.
 
-Il faut un ordinateur, un éditeur de texte et un peu de curiosité : l'animation s'écrit en JavaScript. Pas besoin d'être développeur, on part d'un modèle qui marche et on le modifie.
+> **Sans écrire de code :** ouvre [l'atelier](https://renegade.juggling-convention.com/editeur.html) dans Chrome ou Edge, sur un ordinateur. Tu places les personnages à la souris, tu enregistres ta voix et tu cales les bruitages. « Télécharger ou proposer » explique la suite. Ce tutoriel sert à aller plus loin : la voix du présentateur, ou des dessins à toi.
+
+Pour la suite, il faut un ordinateur, un éditeur de texte et un peu de curiosité : l'animation s'écrit en JavaScript. Pas besoin d'être développeur, on part d'un modèle qui marche et on le modifie.
 
 **Sommaire** : [1. Installer](#1-installer) · [2. Copier le modèle](#2-copier-le-modèle) · [3. Écrire les phrases](#3-écrire-les-phrases) · [4. Faire la voix](#4-faire-la-voix) · [5. Placer les bruitages](#5-placer-les-bruitages) · [6. Animer](#6-animer) · [7. Vérifier et proposer](#7-vérifier-et-proposer) · [En cas de problème](#en-cas-de-problème)
 
@@ -71,6 +73,8 @@ Tant qu'une phrase n'a pas de voix, l'atelier estime sa durée. Tu peux donc com
 Dans l'atelier, **Enregistrer au micro** sous chaque phrase. Le film lui donne le son du vieux poste, et la met au même volume que le reste. Tu peux aussi déposer tes propres fichiers `1.mp3` ou `1.wav` dans `voix/fr/`.
 
 ### Avec la voix du film
+
+> Règle faite dans l'atelier ? Installe d'abord le kit ([étape 1](#1-installer)), décompresse ta règle dans le dossier `regles/`, puis suis les étapes ci-dessous. Tu peux ensuite reprendre les fichiers de `voix/fr/` dans l'atelier avec « Choisir un fichier ».
 
 La voix du présentateur est une voix de synthèse. Ton ordinateur peut lui faire dire tes phrases, sans service en ligne et sans compte.
 

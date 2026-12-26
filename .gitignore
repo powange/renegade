@@ -1,6 +1,7 @@
 __pycache__/
 /Regles-Renegade.html
 /index.html
+/editeur.html
 out/**/*.wav
 s/
 regles/*/voix/*/prises/

@@ -16,6 +16,63 @@ def existe(i):
 # ---------- vérification
 def pris():return set(json.loads(rd('out/fr/meta.json')))|set(re.findall(r"id:'(\w+)'",rd('src/liste.js')))|{'vetements','roue','mineurs'}
 INTERDITS=r'\b(fetch|Image|Audio|XMLHttpRequest|WebSocket|EventSource|sendBeacon|navigator|document|window|globalThis|localStorage|sessionStorage|indexedDB|eval|Function|constructor|import|require|Worker|postMessage|setTimeout|setInterval|requestAnimationFrame|alert|innerHTML|href)\b|\b(self|parent|location)\s*[.\[]|https?:|<\s*(script|foreignObject|iframe|image|use)\b|\son[a-z]+\s*=\s*["\'\\]'
+def verifie_scene(S,n): # une scène de l'éditeur : seulement des données connues, jamais de code. n = nombre de phrases
+    E=[];R=[];K=json.loads(rd('src/scene.json'));nb=lambda x,a,z:isinstance(x,(int,float)) and not isinstance(x,bool) and a<=x<=z
+    def inconnus(o,permis,ou):
+        for k in o:
+            if k not in permis:E.append(f'{ou} : « {k} » n\'est pas connu')
+    def choix(o,k,l,ou,oblige=False):
+        if k in o or oblige:
+            if not isinstance(o.get(k),str) or o[k] not in l:E.append(f'{ou} : « {k} » n\'a pas une valeur connue')
+    def nombre(o,k,a,z,ou,oblige=False):
+        if (k in o or oblige) and not nb(o.get(k),a,z):E.append(f'{ou} : « {k} » est un nombre entre {a} et {z}')
+    def moment(T,ou):
+        if not(isinstance(T,list) and len(T)==3 and isinstance(T[0],int) and not isinstance(T[0],bool) and 1<=T[0]<=n and nb(T[1],0,1) and nb(T[2],-30,30)):E.append(f'{ou} : moment incorrect')
+    oui=lambda o,l,ou:[E.append(f'{ou} : « {k} » vaut true ou false') for k in l if k in o and o[k] not in(0,1)]
+    if not isinstance(S,dict):return['« scene » est incorrect'],R
+    inconnus(S,('lumiere','fin','public','elements'),'scene');nombre(S,'lumiere',-500,2000,'scene')
+    if 'fin' in S and not(isinstance(S['fin'],list) and len(S['fin'])==2 and all(nb(x,-500,2000) for x in S['fin'])):E.append('scene : « fin » est incorrect')
+    for x in S.get('public',[]) if isinstance(S.get('public',[]),list) else [0]:
+        if not isinstance(x,dict):E.append('scene : « public » est incorrect');continue
+        inconnus(x,('t','n'),'public');nombre(x,'n',0,1,'public',True)
+        if x.get('t') is not None:moment(x['t'],'public')
+    L=S.get('elements');L=L if isinstance(L,list) else E.append('scene : « elements » doit être une liste') or []
+    if not L:R.append('la scène est vide')
+    if len(L)>60:E.append('scene : 60 éléments au plus')
+    T={'perso':'personnages','objet':'objets','effet':'effets','texte':'textes'}
+    for j,o in enumerate(L[:60],1):
+        ou=f'élément {j}'
+        if not isinstance(o,dict) or o.get('type') not in(*T,'canape'):E.append(f'{ou} : type inconnu');continue
+        inconnus(o,('type','quoi','dans','de','a','entree','sortie','devant','couleur','texte','look','assis','etapes'),ou);oui(o,('devant',),ou)
+        if o['type']!='canape':choix(o,'quoi',K[T[o['type']]],ou,True)
+        choix(o,'entree',K['passages'],ou);choix(o,'sortie',K['passages'],ou);choix(o,'dans',K['objets'],ou);choix(o,'couleur',K['couleurs'],ou)
+        for k in('de','a'):
+            if o.get(k) is not None:moment(o[k],ou)
+        if 'assis' in o and not(isinstance(o['assis'],list) and len(o['assis'])<=2 and all(isinstance(x,str) and (x=='rien' or x in K['personnages'] and x!='compose') for x in o['assis'])):E.append(f'{ou} : « assis » est incorrect')
+        if o['type']=='texte':
+            x=o.get('texte')
+            if not isinstance(x,dict) or not all(isinstance(v,str) and len(v)<=80 for v in x.values()) or not str(x.get('fr','')).strip():E.append(f'{ou} : il faut un texte français de 80 caractères au plus')
+            else:
+                inconnus(x,('fr','en'),ou)
+                if not str(x.get('en','')).strip():R.append(f'{ou} : « {x["fr"]} » n\'a pas de traduction anglaise')
+        if 'look' in o:
+            l=o['look']
+            if not isinstance(l,dict):E.append(f'{ou} : « look » est incorrect');l={}
+            inconnus(l,('coiffure','peau','cheveux','haut','bas','moustache','lunettes','barbe','rayures','bretelles','noeud'),ou);choix(l,'coiffure',K['coiffures'],ou);choix(l,'peau',K['peaux'],ou)
+            for k in('cheveux','haut','bas'):choix(l,k,K['couleurs'],ou)
+            oui(l,('moustache','lunettes','barbe','rayures','bretelles','noeud'),ou)
+        P=o.get('etapes')
+        if not isinstance(P,list) or not 1<=len(P)<=60:E.append(f'{ou} : il faut entre 1 et 60 étapes');continue
+        for x in P:
+            if not isinstance(x,dict):E.append(f'{ou} : étape incorrecte');continue
+            inconnus(x,('t','x','y','s','r','m','geste','visage','tient','mains','trajet','allure'),ou);oui(x,('m',),ou)
+            if x.get('t') is not None:moment(x['t'],ou)
+            for k,a,z in(('x',-2000,3500),('y',-2000,3500),('s',.05,8)):nombre(x,k,a,z,ou,True)
+            nombre(x,'r',-3600,3600,ou);nombre(x,'trajet',0,20,ou)
+            choix(x,'geste',K['gestes'] if o['type']=='perso' else K['assis'] if o['type']=='canape' else K['mouvements'],ou)
+            for k,l in(('visage','visages'),('tient','tient'),('allure','allures')):choix(x,k,K[l],ou)
+            if 'mains' in x and not(isinstance(x['mains'],list) and len(x['mains'])==2 and all(isinstance(m,list) and len(m)==2 and all(nb(v,-600,600) for v in m) for m in x['mains'])):E.append(f'{ou} : « mains » est incorrect')
+    return E,R
 def verifie(i,complet=True): # (erreurs, remarques)
     E=[];R=[];D=f'regles/{i}/'
     try:d=json.loads(rd(D+'regle.json'))
@@ -26,7 +83,7 @@ def verifie(i,complet=True): # (erreurs, remarques)
     if i in pris():E.append(f'« {i} » est déjà le nom d\'une règle du film : renomme le dossier')
     nb=lambda x:isinstance(x,(int,float)) and not isinstance(x,bool);txt=lambda x:isinstance(x,str) and x.strip()
     for k in d:
-        if k not in('nom','description','auteur','apres','vignette','debut','fin','phrases','sons','textes','credits','mineur'):R.append(f'« {k} » n\'est pas connu, il est ignoré')
+        if k not in('nom','description','auteur','apres','vignette','debut','fin','phrases','sons','textes','credits','mineur','scene'):R.append(f'« {k} » n\'est pas connu, il est ignoré')
     for k,m in(('nom',32),('description',60)):
         v=d.get(k)
         if not isinstance(v,dict) or not txt(v.get('fr')):E.append(f'« {k} » : il manque le texte français');v={}
@@ -59,6 +116,7 @@ def verifie(i,complet=True): # (erreurs, remarques)
         if not(m in('debut','fin') or nb(m) and 0<=m<=1):E.append(f'son {n} : « moment » vaut "debut", "fin" ou un nombre entre 0 et 1')
         for k,a,z in(('decalage',-10,15),('volume',0,1.5)):
             if k in s and not(nb(s[k]) and a<=s[k]<=z):E.append(f'son {n} : « {k} » est un nombre entre {a} et {z}')
+        if 'piste' in s and not(isinstance(s['piste'],int) and 0<=s['piste']<=40):E.append(f'son {n} : « piste » est un nombre entier entre 0 et 40')
     propres=glob.glob(ch(D+'sons/*'))
     if propres and not txt(d.get('credits')):E.append('« credits » : indique d\'où viennent tes sons (site, auteur, licence)')
     T=d.get('textes',{})
@@ -66,7 +124,10 @@ def verifie(i,complet=True): # (erreurs, remarques)
     connus=dict(re.findall(r"'([^']+)':'([^']+)'",next(l for l in rd('src/scenes.js').split('\n') if l.startswith('const DESSINS'))))
     for k,v in T.items():
         if connus.get(k,v)!=v:E.append(f'« textes » : « {k} » est déjà traduit par « {connus[k]} » dans le film')
-    try:J=rd(D+'dessin.js')
+    if 'scene' in d:
+        e,r=verifie_scene(d['scene'],len(P));E+=e;R+=r
+        if os.path.exists(ch(D+'dessin.js')):E.append('une règle a soit une scène faite dans l\'éditeur, soit dessin.js, pas les deux')
+    try:J='' if 'scene' in d else rd(D+'dessin.js')
     except FileNotFoundError:J='';E.append('dessin.js manque')
     except UnicodeDecodeError:J='';E.append('dessin.js doit être enregistré en UTF-8')
     if J and not re.search(r'function\s+dessine\s*\(|\bdessine\s*=',J):E.append('dessin.js doit contenir une fonction « dessine »')
@@ -141,7 +202,7 @@ def atelier(i,port=8000,ouvre=True):
         for s in d.get('sons',[]):
             p=fichier(f"regles/{i}/sons/{s['son']}");kit[f"{i}/{s['son']}" if p else s['son']]=b(p or f"sons/{s['son']}.mp3")
         v={l:[(lambda f:b(f) if f else None)(fichier(f'regles/{i}/voix/{l}/{n}')) for n in range(1,len(d['phrases'])+1)] for l in L}
-        return r|dict(regle=d,dessin=rd(f'regles/{i}/dessin.js'),voix=v,kit=kit)
+        return r|dict(regle=d,dessin=None if 'scene' in d else rd(f'regles/{i}/dessin.js'),voix=v,kit=kit)
     class H(BaseHTTPRequestHandler):
         def log_message(self,*a):pass
         def rend(self,corps,type_='application/json',code=200):
@@ -211,4 +272,4 @@ if __name__=='__main__':
     if a.c=='nouvelle':nouvelle(a.nom)
     elif a.c=='atelier':atelier(a.nom,a.port,not a.sans_navigateur)
     elif a.c=='voix':voix(a.nom,a.langue,a.phrase,a.prises,a.graine)
-    else:verifier([a.nom] if a.nom else ['_modele']+build.regles())
+    else:verifier([a.nom] if a.nom else ['_modele','_exemple']+build.regles())

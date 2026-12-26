@@ -23,12 +23,18 @@ jobs:
         run: |
           python3 build.py Regles-Renegade.html
           node test-navigateur.js Regles-Renegade.html $(python3 -c 'import build;print(*build.regles())')
+      - name: Ouvrir l'éditeur visuel dans Chrome
+        run: |
+          python3 build.py --editeur editeur.html
+          node test-navigateur.js editeur.html
       - name: Garder le film à essayer
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v7
         with:
           name: film-a-essayer
-          path: Regles-Renegade.html
+          path: |
+            Regles-Renegade.html
+            editeur.html
           retention-days: 30
       - name: Construire l'image et lancer le site
         run: |
@@ -40,6 +46,7 @@ jobs:
           done
           docker compose exec -T renegade grep -q 'Règles de la Renegade' /tmp/page
           docker compose exec -T renegade wget -qO /dev/null http://127.0.0.1/kit.html
+          docker compose exec -T renegade wget -qO /dev/null http://127.0.0.1/editeur.html
           docker compose exec -T renegade wget -qO /dev/null http://127.0.0.1/sons/boing.mp3
 
   deployer:
