@@ -245,6 +245,10 @@ REF="Bonsoir, chers amis jongleurs ! Et bienvenue au Renégade ! Le principe est
 def a_dire(p,l): # « Renegade » se dit à l'anglaise
     if p.get('dire',{}).get(l):return p['dire'][l]
     return re.sub('ren[eé]gade','Rènigueïde' if l=='fr' else 'Rennigayde',p.get(l) or '',flags=re.I)
+def format_calcul(): # sans calcul bfloat16 intégré (processeurs d'avant 2022 environ), ce format est des dizaines de fois plus lent que float32
+    try:infos=open('/proc/cpuinfo').read()
+    except OSError:return 'bfloat16'
+    return 'bfloat16' if 'avx512_bf16' in infos or 'amx_bf16' in infos else 'float32'
 def voix(i,l,seule,nb,graine):
     existe(i);E,_=verifie(i,False);E=[x for x in E if 'dessin.js' not in x]
     if E:fini('regle.json est à corriger d\'abord :\n  '+'\n  '.join(E))
@@ -253,7 +257,7 @@ def voix(i,l,seule,nb,graine):
     try:import torch,soundfile as sf;from qwen_tts import Qwen3TTSModel
     except ImportError as e:fini(f'Il manque un outil ({e.name}). Installe la voix : pip install qwen-tts   (voir CREER-UNE-REGLE.md)')
     gpu=torch.cuda.is_available();print('Chargement de la voix (la première fois : 4,5 Go à télécharger)...',flush=True)
-    m=Qwen3TTSModel.from_pretrained(os.environ.get('RENEGADE_MODELE','Qwen/Qwen3-TTS-12Hz-1.7B-Base'),device_map='cuda:0' if gpu else 'cpu',dtype=torch.bfloat16)
+    m=Qwen3TTSModel.from_pretrained(os.environ.get('RENEGADE_MODELE','Qwen/Qwen3-TTS-12Hz-1.7B-Base'),device_map='cuda:0' if gpu else 'cpu',dtype=torch.bfloat16 if gpu else getattr(torch,format_calcul()))
     a,sr=sf.read(ch('voix-C-seule.wav'));modele=m.create_voice_clone_prompt(ref_audio=(a[:12*sr],sr),ref_text=REF)
     D=ch(f'regles/{i}/voix/{l}');os.makedirs(D+'/prises',exist_ok=True)
     for n,t in T:
