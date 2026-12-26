@@ -258,7 +258,7 @@ roue(t,{e,dur,talk,libre}){
  return shake(t-e.w1-.05,s+crowd(t,Math.max(during(t,spin,e.w5)?.8:0,during(t,at('w8',.28),cat)?1:0)))+irisIO(t,dur,390,520)},
 
 enfants(t,{e,dur,talk}){
- const b=Math.sin(t*4.2),st=e.e1f+.1,nuit=ease((t-e.e2+.2)/.3)*(1-ease((t-e.e2f-.1)/.3)),jeu=t>e.e2f+.35;let s=set(640);
+ const b=Math.sin(t*4.2),st=mix(e.e1,e.e1f,.6),nuit=ease((t-e.e2+.2)/.3)*(1-ease((t-e.e2f-.1)/.3)),jeu=t>e.e2f+.35;let s=set(640);
  // la lune et l'horloge du coucher
  if(nuit>0)s+=`<g opacity="${nuit}"><path d="M-10 -10H1450V770H-10Z" fill="${C.ink}" opacity=".45"/>${el('M500 170A95 95 0 1 0 600 330A110 110 0 0 1 500 170Z',C.must,6)}${[[300,260],[720,190],[820,330],[380,400]].map(([x,y],i)=>star(x,y,.7+.2*Math.sin(t*5+i),0,C.white)).join('')}</g>`;
  // deux petits, tout habillés, repartent se coucher avec leur doudou
@@ -270,7 +270,7 @@ enfants(t,{e,dur,talk}){
  s+=guy({...host,x:1165,y:856,s:1.03,e:t<e.e2-.1?(t>e.e1?'shout':'smile'):t>e.e3f?'wink':talk(t),headTilt:-4+3*b,...(t<e.e2-.1?{L:{h:[-96,-268+8*b],k:[-116,-180],a:-4,t:'point'},R:hips.R}:t<e.e2f?{L:{h:[-122,-190],k:[-90,-140],a:-80,t:'point'},R:hips.R}:present(b))});
  s+=curtain();
  const tet=G(0,6,0,1.05,ci(0,40,30,'none',12)+el('M-62 -6Q0 -44 62 -6Q58 26 0 26Q-58 26 -62 -6Z',C.must,6)+el('M-20 -24C-34 -76 34 -76 20 -24Z',C.pink,6));
- s+=no(665,290,back((t-st)/.2)*(1-ease((t-e.e2+.25)/.15)),tet);
+ s+=no(665,310,1.3*back((t-st)/.2)*(1-ease((t-e.e2+.25)/.15)),tet);
  return shake(t-st,s+crowd(t,t>e.e3f-.2?1:0))+irisIO(t,dur,1165,600)},
 
 soft(t,{e,dur,talk}){
