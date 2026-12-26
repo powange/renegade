@@ -1,0 +1,76 @@
+name: Essai de la voix
+
+# Essai : la voix du présentateur peut-elle être générée ici ? Ne touche pas au site.
+on:
+  push:
+    branches: [claude/project-thread-copohb]
+    paths: ['essai-voix/phrases.json', 'essai-voix/generer.py', '.github/workflows/essai-voix.yml']
+
+permissions:
+  contents: read
+
+concurrency: essai-voix
+
+jobs:
+  generer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        prise: [1, 2, 3]
+    env:
+      HF_HOME: ${{ github.workspace }}/modele
+      HF_HUB_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Reprendre les outils et le modèle déjà téléchargés
+        id: cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            outils
+            modele
+          key: voix-qwen-tts-0.1.1-py312-v1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Installer les outils
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          python -m venv outils
+          outils/bin/pip install -q --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          outils/bin/pip install -q --no-cache-dir qwen-tts==0.1.1
+      - name: Télécharger le modèle
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: outils/bin/python -c "from huggingface_hub import snapshot_download as d;d('Qwen/Qwen3-TTS-12Hz-1.7B-Base')"
+      - name: ffmpeg
+        run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - name: Générer les phrases
+        run: |
+          df -h / | tail -1; du -sh outils modele
+          outils/bin/python essai-voix/generer.py ${{ matrix.prise }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prise-${{ matrix.prise }}
+          path: essai-voix/sortie/
+
+  ranger:
+    needs: generer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: essai-voix/sortie
+          merge-multiple: true
+      - name: Ranger les fichiers sur la branche de l'essai
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add essai-voix/sortie
+          git commit -m "Essai de la voix : résultats" || exit 0
+          git push origin HEAD:${{ github.ref_name }}
