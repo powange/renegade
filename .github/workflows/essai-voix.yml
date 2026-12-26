@@ -14,13 +14,14 @@ concurrency: essai-voix
 jobs:
   generer:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         prise: [1, 2, 3]
     env:
       HF_HOME: ${{ github.workspace }}/modele
+      FORMAT: ${{ matrix.prise == 3 && 'float32' || '' }} # la prise 3 mesure le format de secours
       HF_HUB_DISABLE_TELEMETRY: '1'
     steps:
       - uses: actions/checkout@v7
