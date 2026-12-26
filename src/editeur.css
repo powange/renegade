@@ -56,3 +56,5 @@ details summary{cursor:pointer;font:400 15px Lil,sans-serif;padding:4px 0}detail
 #e-ici{position:absolute;left:0;right:0;height:5px;background:var(--red);z-index:8;pointer-events:none}
 .li.vise{background:#dcae4f88}.porte{z-index:5;opacity:.85;pointer-events:none}.li.porte{position:relative;background:var(--pale);box-shadow:0 3px 9px #0005}#ed .li>button.nom{cursor:grab;user-select:none}
 #e-lignes{overflow:clip}
+#e-aDire{display:grid;gap:4px}
+#e-liste{display:grid;gap:10px;max-height:52vh;overflow:auto}#e-liste>.et>b{font:400 18px Lil,sans-serif}
