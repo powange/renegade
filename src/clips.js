@@ -321,7 +321,38 @@ exceptionnel(t,{e,dur,talk}){
  s+=guy({...host,x:1190,y:856-(k&&t<cad?22*Math.abs(Math.sin(t*8)):0),s:1.0,e:t>e.x4f?'wink':talk(t),headTilt:-4+3*b,...(end?{L:{h:[-34,-206],k:[-122,-140],a:8,t:'point'},R:hips.R}:k&&t<cad?{L:{h:[-104,-262],k:[-112,-180],a:-15,t:'open'},R:{h:[104,-262],k:[112,-180],a:15,t:'open'}}:present(b))})+curtain();
  const fol=t>fou&&t<e.x3?3+3*Math.sin(t*40):0;return `<g transform="translate(${fol} ${-fol})">${s}${crowd(t*(k?1.4:1),k)}</g>`+irisIO(t,dur,810,640)},
 
-// Ajoutée d'office après les vêtements ou la roue. Aucun mineur n'est dessiné ici, exprès.
+// On nettoie avec son caleçon, mais le pantalon reste en place : personne n'est déshabillé. Que des adultes ici, exprès.
+menage(t,{e,dur,talk}){
+ const b=Math.sin(t*4.2),at=(k,f)=>mix(e[k],e[k+'f'],f),chute=e.u1-.75,land=e.u1-.33,sort=at('u2',.7),c0=e.u2f+.2,c1=e.u3-.15,moins=at('u3',.55),fx=790;let s=set(640);
+ const net=cl((t-c0)/(c1-c0)),flaque=back((t-land)/.35)*(1-net);
+ if(flaque>0)s+=G(fx,862,0,1,ov(0,0,190*flaque,25*Math.min(1,flaque*1.2),C.must,6)+[[-90,-3,.9],[20,6,1.2],[95,-4,.8]].map(([x,y,k])=>ov(x*flaque,y*flaque,26*k*flaque,7*k*flaque,C.white,0)).join(''));
+ // éclaboussures
+ {const f=t-land;if(f>0&&f<.7)for(let i=0;i<7;i++){const v=(i-3)*105;s+=ci(fx+v*f*1.6,850-(420+60*(i%3))*f+1050*f*f,9-i%3*2,C.must,4)}}
+ // caleçon : sale = de 0 à 1
+ const calecon=sale=>el('M-50 -44H50L60 46H9L0 8L-9 46H-60Z',C.white,6)+[[-34,-12],[0,-14],[34,-12],[-40,22],[-20,10],[20,10],[40,22]].map(([x,y])=>ci(x,y,7,C.red,0)).join('')+el('M-52 -50H52V-32H-52Z',C.red,5)+(sale>0?`<g opacity="${sale}">`+[[-28,14,19,13],[24,-4,22,14],[36,28,13,9],[-14,-18,12,8]].map(([x,y,a,c])=>ov(x,y,a,c,C.wood,3)).join('')+'</g>':'');
+ let p,x=600,dessus='';
+ if(t<chute)p={...cheer(t),e:'happy'};
+ else if(t<land+.1)p={...oops(t),e:'shout'};
+ else if(t<e.u2)p={...oops(t),e:'worry'};
+ else if(t<sort)p={...hips,e:t>at('u2',.38)?'worry':'sad',headTilt:-6};
+ else if(t<c0){p={L:hips.L,R:{h:[112,-262],k:[122,-180],a:0,t:'fist'},e:t>e.u2f?'wink':'happy',headTilt:-5};const u=cl((t-sort)/.3);dessus=G(mix(610,724,u),mix(740,520,back(u)),8*Math.sin(t*9),mix(.4,1.15,u),calecon(0))}
+ else if(t<c1){ // à genoux, il frotte : la main suit le caleçon
+  const f=Math.sin((t-c0)*Math.PI/.27),hx=fx+f*mix(135,50,net);x=mix(600,hx-150,ease((t-c0)/.25));const s0=1.05,ti=32,dr=34,r=-ti*Math.PI/180,X=(hx-20-x)/s0,Y=-16-dr+90,mx=X*Math.cos(r)-Y*Math.sin(r),my=X*Math.sin(r)+Y*Math.cos(r)-90;
+  p={drop:dr,tilt:ti,headTilt:-14,e:'closed',fL:[-66,0],fR:[8,0],kL:[-10,-14],kR:[44,-44],L:{h:[mx-26,my],k:[20,-110],a:150,t:'flat'},R:{h:[mx+6,my],k:[110,-120],a:150,t:'flat'}};dessus=G(hx+10,846,6*f,.95,`<g transform="scale(1.15 .5)">${calecon(net)}</g>`)}
+ else{const u=cl((t-c1)/.25);p={L:hips.L,R:{h:[122,-206],k:[104,-150],a:30,t:'fist'},e:t>moins?'worry':'happy',headTilt:t>moins?-10:0,tilt:t>moins?-6:0};
+  const cx=733+(t>moins?6:0),cy=mix(840,672,u);dessus=G(cx,cy,5*b,1.15,calecon(1));
+  if(t>moins){for(let i=0;i<3;i++){const q=((t-moins)*.9+i/3)%1;dessus+=ln(`M${cx-40+i*40} ${cy-70-q*70}q14 -14 0 -28t0 -28`,C.dteal,6,`opacity="${Math.sin(q*Math.PI)}"`)}
+   for(let i=0;i<2;i++){const q=((t-moins)*1.3+i/2)%1;dessus+=G(cx-30+i*62,cy+66+q*q*100,0,.7,el('M0 -22C14 0 14 14 0 16C-14 14 -14 0 0 -22Z',C.must,5))}}}
+ s+=guy({...max,x,y:852,s:1.05,...p})+dessus;
+ // le verre tombe
+ if(t>=chute&&t<c1){const u=cl((t-chute)/(land-chute));s+=beer(mix(717,fx+120,u),mix(560,836,u*u),mix(8,-265,u),1.15)}
+ // la scène brille
+ if(t>c1)s+=[[330,875,0],[500,885,.3],[800,872,.15],[930,888,.45]].map(([x,y,d])=>star(x,y,1.1*Math.max(0,Math.sin((t-c1-d)*5)),t*60,C.white)).join('');
+ s+=guy({...host,x:1180,y:856,s:1.03,e:t<land+.5&&t>land?'shout':t>e.u3f?'wink':talk(t),headTilt:-4+3*b,...(t>e.u2-.1&&t<sort?{L:{h:[-122,-190],k:[-90,-140],a:-80,t:'point'},R:hips.R}:t>chute&&t<e.u2?oops(t):present(b))})+curtain();
+ s+=burst(640,300,-5,.75*back((t-land)/.2)*(1-ease((t-e.u1-1.9)/.2)),'OUPS');
+ return shake(t-land,s+crowd(t,Math.max(during(t,sort,c1)?1:0,t>e.u3f?1:0)))+irisIO(t,dur,660,600)},
+
+// Ajoutée d'office après les vêtements, la roue ou le ménage. Aucun mineur n'est dessiné ici, exprès.
 mineurs(t,{e,dur,talk}){
  const b=Math.sin(t*4.2),st=e.m1f+.08,r=e.m2,u=back((t-.35)/.4);let s=set(560);
  s+=`<g transform="translate(0 ${(Math.min(1.05,u)-1)*600})">${ln('M180 210Q560 262 940 210',C.ink,8)}${G(370,345,3*b,2.2,TSHIRT(C.red))}${G(750,350,-3*b,2.2,FUTAL(C.dteal))}</g>`;

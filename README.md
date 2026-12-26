@@ -96,7 +96,7 @@ Pour la retirer : supprimer son dossier.
 - Changer un son : `python3 audio.py` (demande `numpy`, `scipy` et `ffmpeg` ; `fr` ou `en` pour une seule langue), puis `python3 build.py`.
 - Ajouter une règle au film lui-même : une entrée dans `CLIPS` (`audio.py`), une fonction dans `src/clips.js`, une ligne dans `src/liste.js`, ses phrases dans `src/textes.json`. Un texte dessiné s'écrit en français et se traduit dans `DESSINS` (`src/scenes.js`).
 - Dans `src/liste.js`, `option:1` éteint une règle au départ. `mineur:1` la retire quand « Interdit aux enfants » est coché. L'ordre de `LISTE` est l'ordre de départ du film ; chacun peut le changer à l'écran (flèches ou glisser), sauf l'accueil et « Place au jeu ». Une phrase ne doit donc pas supposer quelle règle précède.
-- Après les vêtements ou la roue, le film rappelle que les mineurs n'enlèvent aucun vêtement (séquence `mineurs`), sauf si « Précision pour les mineurs » est décochée ou si « Interdit aux enfants » est coché. Aucun personnage mineur n'apparaît dans ces séquences : à garder ainsi.
+- Après la dernière séquence où l'on enlève un vêtement (vêtements, roue, ménage : `linge:1` dans `src/liste.js`), le film rappelle que les mineurs n'enlèvent aucun vêtement (séquence `mineurs`), sauf si « Précision pour les mineurs » est décochée ou si « Interdit aux enfants » est coché. Aucun personnage mineur n'apparaît dans ces séquences : à garder ainsi.
 - `node test.js` dessine toutes les images dans les deux langues, et signale les erreurs et les textes non traduits.
 - `node test-navigateur.js page.html ma-regle` joue une règle maison dans Chrome.
 - Après un changement dans `sfx.py`, relancer aussi `python3 sons.py`.

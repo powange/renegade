@@ -1,9 +1,10 @@
-// en = nom et description en anglais. Ordre de passage dans la vidéo. toujours = non décochable, option = éteinte au départ. mineur = retirée si « Interdit aux enfants » est coché. vignette = moment montré quand on coche la règle.
+// en = nom et description en anglais. Ordre de passage dans la vidéo. toujours = non décochable, option = éteinte au départ. mineur = retirée si « Interdit aux enfants » est coché. linge = on y enlève un vêtement, la précision pour les mineurs suit. vignette = moment montré quand on coche la règle.
 const LISTE=[
  {id:'intro',nom:'Bienvenue et principe du jeu',desc:'La scène, le public, la bière',en:['Welcome and how to play','The stage, the audience, the beer'],toujours:1,vignette:15},
  {id:'enfants',nom:'Interdit aux enfants',desc:'Les petits vont au lit',en:['No children allowed','Little ones go to bed'],option:1,vignette:3},
  {id:'canape',nom:'Le canapé',desc:'La file d’attente pour passer sur scène',en:['The sofa','The queue to go on stage'],vignette:4.5},
  {id:'essai',nom:'Nouveaux essais',en:['New tries'],choix:1}, // remplacé par vet2, vet4, roue2 ou roue4 selon le choix
+ {id:'menage',nom:'Tu salis, tu nettoies',desc:'La scène se lave avec ses sous-vêtements',en:['You spill it, you clean it','Mop the stage with your underwear'],option:1,linge:1,vignette:6},
  {id:'filrouge',nom:'Le fil rouge',desc:'On continue ses essais sur le côté de la scène',en:['The side show','Keep trying at the side of the stage'],option:1,vignette:9},
  {id:'groupe',nom:'Un groupe, une seule bière',desc:'À plusieurs, on partage',en:['One group, one beer','Come together, share it'],vignette:2},
  {id:'routine',nom:'Pas de routine',desc:'Un seul trick, pas un enchaînement',en:['No routines','One single trick, not a sequence'],vignette:5.5},

@@ -70,6 +70,9 @@ CLIPS=[
  *[dict(id=i,pre=.9,post=1.5,segs=g,fx=[('m1',-.5,S.whoosh(),.25),('m1f',.05,S.lock(),.55)],mus=[]) for i,g in(('minvet',[('m1',0)]),('minroue',[('m1',.75),('m2',0)]))],
  dict(id='filrouge',pre=1.0,post=2.2,segs=[('f1',.6),('f2',.8),('f3',.6),('f4',.9),('f5',0)],
   fx=[('f1',-.0,S.balls(),.35),('f1',.95,S.balls(),.35),('f1',1.9,S.balls(),.35),('f1f',-.3,S.clap(20,.7),.3),('f2f',-.05,S.zip_(),.4),('f2f',.05,S.slam(),.5),('f3',0,S.feet(),.35),('f3f',.2,S.balls(),.35),('f4',-.3,S.feet(),.3),('f4f',.2,S.balls(),.35),(('f5',.5),0,S.clap(24,.8),.35),(('f5',.5),.05,S.sparkle(),.3),('f5f',.1,S.whistle(900,250,.35),.3),('f5f',.42,S.thud(),.7)],mus=[]),
+ dict(id='menage',pre=1.2,post=1.9,segs=[('u1',.6),('u2',2.3),('u3',0)],
+  fx=[('u1',-.75,S.whistle(1300,500,.35),.25),('u1',-.35,S.crash(),.4),('u1',-.25,S.pour(.6),.4),(('u2',.7),-.05,S.zip_(),.45),(('u2',.7),.1,S.boing(150,.5),.35),*[('u2f',.25+.27*i,S.whistle(*((900,1500) if i%2 else (1500,900)),.17),.16) for i in range(7)],
+      ('u3',-.1,S.sparkle(),.4),(('u3',.55),.0,S.boing(110,.6),.35),('u3f',.1,S.buzz(.35),.22)],mus=[]),
 ]
 # --- version anglaise : mêmes séquences, phrases de voix/en/. rep : repères de l'animation, placés comme les fx
 def en(c,**k):
