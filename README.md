@@ -52,7 +52,9 @@ Il reste à ajouter le certificat HTTPS et à faire pointer le DNS du sous-domai
 
 Le site propose un lien pour télécharger `Regles-Renegade.html`. Ce fichier s'ouvre dans un navigateur, sans connexion.
 
-Touches pendant le film : espace = pause, flèches = séquence précédente ou suivante, Échap = arrêter.
+Pendant le film, bouger la souris ou toucher l'écran affiche les commandes. La ligne de temps montre où commence chaque règle : cliquer ou glisser dessus va à cet instant.
+
+Touches : espace = pause, flèches = séquence précédente ou suivante, Échap = arrêter.
 
 L'export MP4 se fait dans le navigateur, sans rien envoyer, et marche aussi avec cette version. Il demande un navigateur qui sait encoder en H.264 (Chrome, Edge ou Safari à jour, sur un ordinateur) et prend à peu près la durée du film.
 
