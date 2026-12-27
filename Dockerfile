@@ -6,7 +6,8 @@ RUN mkdir /site \
  && python3 build.py /site/index.html --site \
  && python3 build.py /site/Regles-Renegade.html \
  && python3 build.py --editeur /site/editeur.html \
- && python3 build.py --kit /site
+ && python3 build.py --kit /site \
+ && cp icones/favicon.ico icones/apple-touch-icon.png /site/
 
 FROM nginx:1.28-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf

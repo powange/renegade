@@ -47,6 +47,8 @@ jobs:
           docker compose exec -T renegade grep -q 'Règles de la Renegade' /tmp/page
           docker compose exec -T renegade wget -qO /dev/null http://127.0.0.1/kit.html
           docker compose exec -T renegade wget -qO /dev/null http://127.0.0.1/editeur.html
+          docker compose exec -T renegade wget -qO /dev/null http://127.0.0.1/favicon.ico
+          docker compose exec -T renegade wget -qO /dev/null http://127.0.0.1/apple-touch-icon.png
           docker compose exec -T renegade wget -qO /dev/null http://127.0.0.1/sons/boing.mp3
 
   deployer:

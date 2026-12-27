@@ -91,6 +91,7 @@ Pour la retirer : supprimer son dossier.
 | `src/clips.js` | l'animation de chaque séquence |
 | `src/scenes.js`, `src/rig.js` | décor, accessoires, personnages |
 | `src/app.js`, `src/app.css`, `src/page.html` | l'écran de choix et le lecteur |
+| `icones/` | l'icône de l'onglet (`icone.svg`, mise dans chaque page), et ses copies pour les anciens navigateurs (`favicon.ico`) et l'écran d'accueil des téléphones (`apple-touch-icon.png`), à refaire si le dessin change |
 | `src/export.js`, `lib/` | l'export MP4 |
 | `src/textes.json` | toutes les phrases en français, anglais et espagnol (sous-titres) |
 | `regles/` | les règles maison, un dossier par règle |
