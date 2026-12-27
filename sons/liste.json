@@ -206,8 +206,8 @@
   "nom": "applaudir",
   "groupe": "Ambiances",
   "desc": "Applaudissements",
-  "dur": 1.6,
-  "pic": 1.0
+  "dur": 2.5,
+  "pic": 0.79
  },
  {
   "nom": "foule",

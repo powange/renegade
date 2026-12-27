@@ -17,7 +17,7 @@ LISTE=[('Impacts',[
  ('flash','Flash d’un vieil appareil photo',S.flash()),('declic','Déclencheur',S.shutter()),('caisse','Caisse enregistreuse',S.register()),('verse','On verse un verre',S.pour()),('tchin','Verres qui trinquent',S.clink()),('paille','On boit à la paille',S.slurp()),
  ('klaxon','Klaxon',S.honk()),('ding','Clochette',S.ding()),('buzz','Mauvaise réponse',S.buzz()),('tictac','Horloge',S.ticktock(8,.2)),('etoiles','Étincelles, réussite',S.sparkle()),('chanson','Quelques notes chantées',S.air())]),
 ('Ambiances',[
- ('applaudir','Applaudissements',S.clap(40,1.6)),('foule','Public en délire',S.foule(2.6)),('grillons','Grand silence gêné',S.grillons()),('berceuse','Petite berceuse',S.berceuse())]),
+ ('applaudir','Applaudissements',S.clap(1.8,.4)),('foule','Public en délire',S.foule(2.6)),('grillons','Grand silence gêné',S.grillons()),('berceuse','Petite berceuse',S.berceuse())]),
 ('Musique',[
  ('musique-ouverture','L’orchestre ouvre le film',musique(0,4.9,.01,1.3)),('musique-surprise','Deux mesures pour une arrivée',musique(11,12,.01,.35)),('musique-euphorie','Le trick exceptionnel',musique(21,23,.02,.5)),('musique-finale','Le grand final',musique(17,24.8,.03,.8))])]
 os.makedirs('sons',exist_ok=True);cat=[]

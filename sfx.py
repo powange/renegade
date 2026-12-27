@@ -1,5 +1,6 @@
 # Bruitages cartoon fabriqués par code (aucun échantillon externe)
-import numpy as np
+import os,numpy as np
+from scipy.io import wavfile
 from scipy.signal import butter,sosfilt
 SR=44100;R=np.random.default_rng(11)
 T=lambda d:np.arange(int(SR*d))/SR
@@ -81,8 +82,12 @@ def zip_():return whistle(500,2300,.16,vib=0)
 def air():return norm(seq([(a,whistle(f,f*1.01,d,.02)) for a,f,d in((0,784,.16),(.18,988,.16),(.36,1175,.16),(.54,1568,.34))],.95))
 def thunder():
     t=T(1.1);return norm(bp(R.normal(0,1,len(t)),50,900)*np.exp(-3.4*t)*(1+.6*np.sin(2*np.pi*9*t))+.8*np.concatenate([thud(55,.7,.9),np.zeros(len(t)-int(.7*SR))]))
-def clap(n=26,d=1.):
-    return norm(seq([(R.uniform(0,d-.05),bp(R.normal(0,1,int(.04*SR)),900,3800)*np.exp(-110*T(.04))) for _ in range(n*3)],d))
+_APPL=None
+def clap(d=1.,a=0.): # vrais applaudissements (origine dans le README) : d secondes à partir de l'instant a de l'enregistrement, puis ils s'éteignent
+    global _APPL
+    if _APPL is None:
+        x=wavfile.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),'applaudissements.wav'))[1]/32768;_APPL=x/x.std()*.15
+    x=_APPL[int(a*SR):int((a+d+.7)*SR)];return np.tanh(x*env(len(x),.06,.9))
 def grillons(d=1.6):
     t=T(d);return norm(np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*38*t)>0)*(np.sin(2*np.pi*2.6*t)>.1)*env(len(t),.05,.1))
 def berceuse():return norm(seq([(i*.22,bell(f,.7,5)) for i,f in enumerate((1319,1319,1568,1319,1319,1568))],2.0))
