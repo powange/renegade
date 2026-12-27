@@ -117,7 +117,7 @@ Pour la retirer : supprimer son dossier.
 
 - **Voix** : voix de synthèse créée à partir d'une description écrite, sans imiter une personne réelle, avec [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) (licence Apache 2.0).
 - **Musique** : composition originale, jouée avec la banque d'instruments FluidR3 GM (licence MIT).
-- **Bruitages** : fabriqués par le code de `sfx.py`. Seuls les applaudissements viennent d'un enregistrement : « Small Crowd Clapping 2 », de snakebarney ([Freesound](https://freesound.org/s/138114/), domaine public, CC0).
+- **Bruitages** : fabriqués par le code de `sfx.py`. Deux sons viennent de vrais enregistrements de Freesound, tous du domaine public (CC0) : les applaudissements (« [Small Crowd Clapping 2](https://freesound.org/s/138114/) », de snakebarney) et la foule (« [Cheer 1 short](https://freesound.org/s/333405/) », de jayfrosting, mélangé à « [Crowd.Yay.Applause.25ppl.Short](https://freesound.org/s/139972/) », de jessepash).
 - **Dessins** : originaux.
 - **Polices** : Lilita One et Shrikhand (SIL Open Font License, textes dans `fonts/`).
 - **Export MP4** : [Mediabunny](https://github.com/Vanilagy/mediabunny) 1.66.8 (MPL 2.0) et son encodeur AAC, tiré de FFmpeg (LGPL 2.1), non modifiés ; licences dans `lib/`.

@@ -82,14 +82,14 @@ def zip_():return whistle(500,2300,.16,vib=0)
 def air():return norm(seq([(a,whistle(f,f*1.01,d,.02)) for a,f,d in((0,784,.16),(.18,988,.16),(.36,1175,.16),(.54,1568,.34))],.95))
 def thunder():
     t=T(1.1);return norm(bp(R.normal(0,1,len(t)),50,900)*np.exp(-3.4*t)*(1+.6*np.sin(2*np.pi*9*t))+.8*np.concatenate([thud(55,.7,.9),np.zeros(len(t)-int(.7*SR))]))
-_APPL=None
-def clap(d=1.,a=0.): # vrais applaudissements (origine dans le README) : d secondes à partir de l'instant a de l'enregistrement, puis ils s'éteignent
-    global _APPL
-    if _APPL is None:
-        x=wavfile.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),'applaudissements.wav'))[1]/32768;_APPL=x/x.std()*.15
-    x=_APPL[int(a*SR):int((a+d+.7)*SR)];return np.tanh(x*env(len(x),.06,.9))
+def enreg(nom,_lus={}): # vrai enregistrement (origines dans le README), ramené à un volume moyen fixe
+    if nom not in _lus:
+        x=wavfile.read(os.path.join(os.path.dirname(os.path.abspath(__file__)),nom+'.wav'))[1]/32768;_lus[nom]=x/x.std()*.15
+    return _lus[nom]
+def clap(d=1.,a=0.): # vrais applaudissements : d secondes à partir de l'instant a, puis ils s'éteignent
+    x=enreg('applaudissements')[int(a*SR):int((a+d+.7)*SR)];return np.tanh(x*env(len(x),.06,.9))
 def grillons(d=1.6):
     t=T(d);return norm(np.sin(2*np.pi*4300*t)*(np.sin(2*np.pi*38*t)>0)*(np.sin(2*np.pi*2.6*t)>.1)*env(len(t),.05,.1))
 def berceuse():return norm(seq([(i*.22,bell(f,.7,5)) for i,f in enumerate((1319,1319,1568,1319,1319,1568))],2.0))
-def foule(d=2.2):
-    t=T(d);x=bp(R.normal(0,1,len(t)),350,1500)*(1+.35*np.sin(2*np.pi*5.3*t))+.5*bp(R.normal(0,1,len(t)),1500,3600);return norm(x*env(len(t),.25,.6))
+def foule(d=2.2): # vrai public qui crie de joie
+    x=enreg('foule')[:int(d*SR)];return np.tanh(x*env(len(x),.03,.8))
