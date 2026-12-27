@@ -242,9 +242,10 @@ def atelier(i,port=8000,ouvre=True):
     except KeyboardInterrupt:print()
 # ---------- voix du film
 REF="Bonsoir, chers amis jongleurs ! Et bienvenue au Renégade ! Le principe est simple comme bonjour ! Vous montez sur scène, vous présentez un trick, et si c'est réussi, et que le public est impressionné, vous gagnez... une bière !"
-def a_dire(p,l): # « Renegade » se dit à l'anglaise
+def a_dire(p,l): # « Renegade » se dit à l'anglaise ; en français, le « s » de « tricks » s'entend même au singulier
     if p.get('dire',{}).get(l):return p['dire'][l]
-    return re.sub('ren[eé]gade','Rènigueïde' if l=='fr' else 'Rennigayde',p.get(l) or '',flags=re.I)
+    t=re.sub('ren[eé]gade','Rènigueïde' if l=='fr' else 'Rennigayde',p.get(l) or '',flags=re.I)
+    return re.sub(r'\b(trick)s?\b',r'\1s',t,flags=re.I) if l=='fr' else t
 def format_calcul(): # sans calcul bfloat16 intégré (processeurs d'avant 2022 environ), ce format est des dizaines de fois plus lent que float32
     try:infos=open('/proc/cpuinfo').read()
     except OSError:return 'bfloat16'

@@ -19,7 +19,7 @@ def voix(f):
 # rempl : (début, fin, phrase) remplace ce passage par voix/<phrase>.wav ; les autres moments restent ceux de la voix d'origine et sont recalés tout seuls.
 # rep : autres repères (moments de voix) transmis à l'animation. musique : (mesure début, fin, calage, fondu entrée, fondu sortie)
 CLIPS=[
- dict(id='intro',voix='voix-C-seule.wav',a=0,b=18.40,pre=3.6,post=1.5,rempl=[(1.9,3.72,'n1')],
+ dict(id='intro',voix='voix-C-seule.wav',a=0,b=18.40,pre=3.6,post=1.5,rempl=[(1.9,3.72,'n1'),(6.42,7.55,'n3')],
   pauses=[(6.45,.35,'scene'),(7.6,.3,'trick'),(10.2,.15,'impress'),(11.85,.85,'biere'),(12.7,.55,'rate')],
   st=[(.1,1.8,'b1'),(1.93,3.7,'b2'),(3.8,5.3,'b3'),(5.5,7.6,'b4'),(7.75,10.2,'b5'),(10.3,11.95,'b6'),(12.1,13.7,'b7'),(13.86,15.95,'b8'),(16.0,18.35,'b9')],
   rep=dict(bonsoir=.11,bienvenue=1.96,principe=3.77,montez=5.3,presente=6.6,reussi=7.83,public=8.8,gagnez=10.3,encore=13.0,essais=13.86,dignite=16.13,rembourse=17.1,ticket=18.3),

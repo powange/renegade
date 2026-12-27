@@ -110,7 +110,7 @@ Un mot est mal prononcé ? Écris-le comme il se prononce dans `dire`. Le sous-t
 { "fr": "Pas de staff ball !", "dire": { "fr": "Pas de staffe bol !" } }
 ```
 
-« Renegade » est déjà prononcé à l'anglaise, tu peux l'écrire normalement.
+« Renegade » est déjà prononcé à l'anglaise, tu peux l'écrire normalement. En français, « trick » est toujours dit « tricks », même au singulier.
 
 > N'imite pas la voix d'une vraie personne sans son accord.
 
