@@ -30,11 +30,12 @@ def maison(ids):
 DESSIN=lambda:'const R=(()=>{const module={};\n'+rd('src/rig.js')+'\nreturn module.exports})();\n'+rd('src/scenes.js')
 SCENE=lambda:'const SC='+rd('src/scene.json')+';\n'+rd('src/scene.js')+rd('src/objets.js') # moteur des règles faites dans l'éditeur
 POLICES=lambda:''.join(f'@font-face{{font-family:{n};src:url(data:font/ttf;base64,{b("fonts/"+f)})}}' for n,f in(('Lil','LilitaOne-Regular.ttf'),('Shri','Shrikhand-Regular.ttf')))
+ICONE=lambda:f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{b("icones/icone.svg")}">' # dans la page, pour marcher aussi sans internet
 def page(ids,site=False,atelier=''):
     m={l:json.loads(rd(f'out/{l}/meta.json')) for l in L}
     code=DESSIN()+rd('src/clips.js')+rd('src/liste.js')+'const TEXTES='+rd('src/textes.json')+',METAS='+json.dumps(m)+';let META=METAS.fr;\nconst SONS={'+',\n'.join(l+':{\n'+',\n'.join(f'{k}:"{b(f"out/{l}/{k}.mp3")}"' for k in m[l])+'}' for l in L)+'};\n'+SCENE()+maison(ids)+rd('src/maison.js')+rd('src/app.js')+rd('src/export.js')+atelier
     h=rd('src/page.html').replace('<script>\n{','<script>/* Mediabunny, MPL-2.0 : https://github.com/Vanilagy/mediabunny */\n'+rd('lib/mp4.js').replace('</script','<\\/script')+'\n</script>\n<script>\n{')
-    for k,v in(('/*FONTS*/',POLICES()),('/*CSS*/',rd('src/app.css')),('/*JS*/',code)):h=h.replace(k,v)
+    for k,v in(('<!--ICONE-->',ICONE()),('/*FONTS*/',POLICES()),('/*CSS*/',rd('src/app.css')),('/*JS*/',code)):h=h.replace(k,v)
     if site:h=h.replace('<!--SITE-->','<p id="hors"><a href="Regles-Renegade.html" download data-mot="hors">Télécharger la version sans internet</a><br><a href="editeur.html" data-mot="creer">Créer sa propre règle</a></p>')
     return h
 def editeur():
@@ -43,7 +44,7 @@ def editeur():
     return page(regles(),atelier=code).replace('</style></head><body>',rd('src/editeur.css')+'</style></head><body class="edition">').replace('<title>Règles de la Renegade</title>','<title>L’atelier des règles</title>')
 def kit(dossier):
     h=rd('src/kit.html');cat=json.loads(rd('sons/liste.json'))
-    for k,v in(('/*FONTS*/',POLICES()),('/*DESSIN*/',DESSIN()),('/*SONS*/','const CATALOGUE='+js(cat)+';')):h=h.replace(k,v)
+    for k,v in(('<!--ICONE-->',ICONE()),('/*FONTS*/',POLICES()),('/*DESSIN*/',DESSIN()),('/*SONS*/','const CATALOGUE='+js(cat)+';')):h=h.replace(k,v)
     os.makedirs(f'{dossier}/sons',exist_ok=True)
     for s in cat:shutil.copyfile(ch(f"sons/{s['nom']}.mp3"),f"{dossier}/sons/{s['nom']}.mp3")
     open(f'{dossier}/kit.html','w',encoding='utf8').write(h)
