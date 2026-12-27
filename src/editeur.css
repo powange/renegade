@@ -58,3 +58,4 @@ details summary{cursor:pointer;font:400 15px Lil,sans-serif;padding:4px 0}detail
 #e-lignes{overflow:clip}
 #e-aDire{display:grid;gap:4px}
 #e-liste{display:grid;gap:10px;max-height:52vh;overflow:auto}#e-liste>.et>b{font:400 18px Lil,sans-serif}
+#e-fiche h2:focus{outline:none}#e-fiche.montre{animation:montre 1.1s ease-out}@keyframes montre{0%,45%{background:var(--must);box-shadow:inset 0 0 0 6px var(--red)}25%,70%{background:var(--bone);box-shadow:inset 0 0 0 6px var(--red)}100%{background:var(--bone);box-shadow:inset 0 0 0 0 var(--red)}}
