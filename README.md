@@ -54,6 +54,8 @@ Le site propose un lien pour télécharger `Regles-Renegade.html`. Ce fichier s'
 
 Pendant le film, bouger la souris ou toucher l'écran affiche les commandes. La ligne de temps montre où commence chaque règle : cliquer ou glisser dessus va à cet instant.
 
+Pendant le film, un appui sur la vidéo affiche ou masque les commandes. Sur téléphone, le film se met en paysage tout seul. L'écran ne se met pas en veille (il faut une adresse en https).
+
 Touches : espace = pause, flèches = séquence précédente ou suivante, Échap = arrêter.
 
 L'export MP4 se fait dans le navigateur, sans rien envoyer, et marche aussi avec cette version. Il demande un navigateur qui sait encoder en H.264 (Chrome, Edge ou Safari à jour, sur un ordinateur) et prend à peu près la durée du film.

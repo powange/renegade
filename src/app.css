@@ -62,6 +62,11 @@ button:disabled{opacity:.4;cursor:default}
 /* sans plein écran possible (iPhone) : l'écran remplit la page */
 #ecran.grand{position:fixed;inset:0;z-index:9;aspect-ratio:auto;border-radius:0;display:grid;place-items:center}
 #ecran.grand #tube{inset:auto;width:min(100vw,133.334vh);height:min(75vw,100vh)}
+#ecran.grand{touch-action:none}#ecran.grand #tube,#ecran:fullscreen #tube{clip-path:inset(1px)}
+/* téléphone tenu droit : le film est couché, l'image et les commandes tournent d'un quart de tour */
+@media(orientation:portrait){#ecran.couche{--long:100vh}@supports(height:1dvh){#ecran.couche{--long:100dvh}}
+#ecran.couche #tube{width:min(var(--long),133.334vw);height:min(calc(var(--long)*.75),100vw);transform:rotate(90deg)}
+#ecran.couche #cmd{inset:auto;top:50%;left:50%;width:var(--long);height:100vw;align-content:end;transform:translate(-50%,-50%) rotate(90deg)}}
 @media(max-width:860px){#gauche{position:static}#poste{grid-template-columns:minmax(0,1fr);border-radius:32px}#ant{height:50px}#cmd button{padding:0 9px;font-size:15px}#cmd>div:last-child{gap:6px}}
 @media(max-width:520px){#cmd{padding:0 14px 14px}#ou{grid-area:1/1}#heure{grid-area:1/2}#ligne{grid-column:1/-1;margin:0 10px}#cmd button{padding:0 7px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

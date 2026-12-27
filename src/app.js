@@ -94,14 +94,20 @@ $('langues').addEventListener('change',e=>{const x=e.target;choix[x.name]=x.valu
 const coupe=()=>{film?.src.forEach(s=>{try{s.stop()}catch{}});if(film)film.src=[]};
 function depuis(pos){coupe();film.pos0=pos;film.t0=ctx.currentTime+.12;for(const m of film.plan){const fin=m.debut+META[m.id].dur;if(fin<=pos)continue;const s=ctx.createBufferSource(),off=Math.max(0,pos-m.debut);s.buffer=sons[m.id];s.connect(ctx.destination);s.start(film.t0+Math.max(0,m.debut-pos),off,META[m.id].dur-off);film.src.push(s)}}
 const temps=()=>Math.max(film.pos0,film.pos0+ctx.currentTime-film.t0-(ctx.outputLatency||0));
+// téléphone : le film se met en paysage. Là où le navigateur refuse de tourner l'écran (iPhone), .couche tourne l'image tant que la page est en portrait
+const telephone=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+// l'écran ne se met pas en veille pendant le film. Le navigateur lève ce blocage quand on quitte la page : on le redemande au retour
+let veille;const eveil=async()=>{if(!film||veille||!navigator.wakeLock)return;try{const v=veille=await navigator.wakeLock.request('screen');v.addEventListener('release',()=>{if(veille==v)veille=null});if(!film)dort()}catch{}},dort=()=>{const v=veille;veille=null;v?.release().catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)eveil()});
 async function lance(liste){if(film)return;let d=0;film={src:[],plan:liste.map(c=>{const m={id:c.id,debut:d};d+=META[c.id].dur;return m})};film.total=d;film.pos0=0;film.t0=1e9;
  $('reperes').innerHTML=film.plan.slice(1).map(m=>`<u style="left:${m.debut/d*100}%"></u>`).join('');$('ligne').setAttribute('aria-label',M.ligne);$('ligne').setAttribute('aria-valuemax',Math.round(d));situe(0);
  document.body.classList.add('joue');
- let plein=false;try{await (ecran.requestFullscreen?ecran.requestFullscreen():ecran.webkitRequestFullscreen());plein=!!(document.fullscreenElement||document.webkitFullscreenElement)}catch{}
- if(!film)return;if(!plein)ecran.classList.add('grand');flou();
+ let plein=false;eveil();try{await (ecran.requestFullscreen?ecran.requestFullscreen({navigationUI:'hide'}):ecran.webkitRequestFullscreen());plein=!!(document.fullscreenElement||document.webkitFullscreenElement)}catch{}
+ if(!film)return;if(!plein)ecran.classList.add('grand');
+ if(telephone()){try{await screen.orientation.lock('landscape')}catch{}if(!film)return;ecran.classList.add('couche')}flou();
  try{sons=await pret;await ctx.resume()}catch{return stop()}
  if(film){depuis(0);$('pause').textContent=M.pause}}
-function stop(){if(!film)return;coupe();film=null;document.body.classList.remove('joue','vu');ecran.classList.remove('grand');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});ctx.resume();vue={id:'intro',t0:performance.now(),de:3.8,a:6.9};flou();$('play').focus()}
+function stop(){if(!film)return;coupe();film=null;dort();clearTimeout(cache);try{screen.orientation.unlock()}catch{}document.body.classList.remove('joue','vu');ecran.classList.remove('grand','couche');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});ctx.resume();vue={id:'intro',t0:performance.now(),de:3.8,a:6.9};flou();$('play').focus()}
 const pause=()=>{if(!film)return;if(ctx.state=='running'){ctx.suspend();$('pause').textContent=M.reprend}else{ctx.resume();$('pause').textContent=M.pause}};
 const saute=d=>{if(!film)return;const p=temps(),i=film.plan.findLastIndex(m=>m.debut<=p+.01);if(d>0){if(i+1<film.plan.length)depuis(film.plan[i+1].debut);else return stop()}else depuis(film.plan[Math.max(0,p-film.plan[i].debut<1.5?i-1:i)].debut);if(ctx.state!='running')pause()};
 $('play').onclick=()=>lance(film_());$('regles').addEventListener('click',e=>{const id=e.target.dataset.voir;if(id)lance(suite_(LISTE.filter(c=>c.id==id&&(!c.choix||essai()))))});
@@ -109,7 +115,7 @@ $('play').onclick=()=>lance(film_());$('regles').addEventListener('click',e=>{co
 const nomClip=id=>{const c=LISTE.find(c=>c.id==id);return c?nom(c):id.startsWith('min')?M.min:id.startsWith('roue')?M.roue:M.vet},minutes=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 function situe(p){const u=p/film.total*100+'%',n=nomClip(film.plan.findLast(m=>m.debut<=p+.001).id),h=minutes(p),l=$('ligne');$('barre').style.width=$('pouce').style.left=u;const t=`${h} / ${minutes(film.total)}`;if($('heure').textContent!=t||$('ou').textContent!=n){$('heure').textContent=t;$('ou').textContent=n;l.setAttribute('aria-valuenow',Math.floor(p));l.setAttribute('aria-valuetext',`${h}, ${n}`)}}
 const vers=p=>depuis(Math.max(0,Math.min(film.total-.3,p)));
-{const l=$('ligne'),lis=e=>{const r=l.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*film.total},tiens=e=>{film.pos0=Math.min(film.total-.3,lis(e));film.t0=1e9};
+{const l=$('ligne'),lis=e=>{const r=l.getBoundingClientRect();return Math.max(0,Math.min(1,r.height>r.width?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width))*film.total},tiens=e=>{film.pos0=Math.min(film.total-.3,lis(e));film.t0=1e9};
  l.addEventListener('mousedown',e=>e.preventDefault()); // la ligne ne prend pas le focus : les flèches du clavier continuent de changer de règle
  l.addEventListener('pointerdown',e=>{if(!film||e.button||film.doigt!=null)return;l.setPointerCapture(e.pointerId);film.doigt=e.pointerId;coupe();tiens(e)});
  l.addEventListener('pointermove',e=>{if(film&&film.doigt===e.pointerId)tiens(e)});
@@ -117,8 +123,11 @@ const vers=p=>depuis(Math.max(0,Math.min(film.total-.3,p)));
 $('avant').onclick=()=>saute(-1);$('pause').onclick=pause;$('suite').onclick=()=>saute(1);$('stop').onclick=stop;
 document.addEventListener('fullscreenchange',()=>{flou();if(!document.fullscreenElement&&film&&!ecran.classList.contains('grand'))stop()});
 document.addEventListener('keydown',e=>{if(!film)return;const k=e.key,pas=e.target.id=='ligne'&&{ArrowLeft:-5,ArrowDown:-5,ArrowRight:5,ArrowUp:5}[k];montre();if(pas){e.preventDefault();vers(temps()+pas)}else if(k==' '){e.preventDefault();pause()}else if(k=='ArrowRight')saute(1);else if(k=='ArrowLeft')saute(-1);else if(k=='Escape')stop()});
-let cache;const montre=()=>{if(!film)return;document.body.classList.add('vu');clearTimeout(cache);cache=setTimeout(()=>film&&(film.doigt!=null||ctx.state!='running')?montre():document.body.classList.remove('vu'),2200)};
-ecran.addEventListener('pointermove',montre);ecran.addEventListener('pointerdown',montre);
+let cache,delai=2200,clic={t:-1e9};const montre=()=>{if(!film)return;document.body.classList.add('vu');clearTimeout(cache);cache=setTimeout(()=>film&&(film.doigt!=null||ctx.state!='running')?montre():document.body.classList.remove('vu'),delai)};
+// un appui sur la vidéo affiche ou masque les commandes, sans toucher à la lecture. À la souris, elles reviennent aussi quand on la bouge
+ecran.addEventListener('pointermove',e=>{if(e.pointerType=='touch'||(performance.now()-clic.t<600||Math.hypot(e.clientX-clic.x,e.clientY-clic.y)<12))return;clic={t:-1e9};delai=2200;montre()});
+ecran.addEventListener('pointerdown',e=>{delai=e.pointerType=='touch'?4000:2200});
+ecran.addEventListener('click',e=>{if(!film)return;if(e.target.closest('button,#ligne')||!document.body.classList.contains('vu'))return montre();clearTimeout(cache);document.body.classList.remove('vu');clic={t:performance.now(),x:e.clientX,y:e.clientY}});
 function trame(){requestAnimationFrame(trame);if(exporte)return;
  if(film){const p=temps();if(p>=film.total)return stop();const k=Math.floor(p*FPS+.001);if(k==dernier)return;dernier=k;const m=film.plan.findLast(m=>m.debut<=k/FPS+.001)||film.plan[0];image(m.id,Math.min(k/FPS-m.debut,META[m.id].dur-.01),k);situe(p)}
  else if(vue.pose){const t=vue.pose(),k=Math.floor(t*FPS+.001);if(k!=dernier){dernier=k;image(vue.id,k/FPS,k)}} // atelier
