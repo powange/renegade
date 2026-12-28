@@ -47,15 +47,16 @@ button:disabled{opacity:.4;cursor:default}
 #langues{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}#langues b{font:400 17px/1.15 Lil,"Arial Black",sans-serif}#langues .seg{margin:0}
 #avance{width:100%;height:16px;accent-color:var(--red)}#avance[hidden],#export:empty{display:none}#export a{color:inherit;font-weight:700}
 #aide,#hors,#export{margin:0;font-size:14px;text-align:center}#hors a{color:inherit}
-#cmd{position:absolute;left:0;right:0;bottom:0;padding:0 7% 5%;display:none;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
-#cmd>div:last-child{grid-column:1/-1;display:flex;gap:10px}#stop{margin-left:auto}
+#cmd{position:absolute;left:0;right:0;bottom:0;padding:0 7% 5%;display:none;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+#cmd>div:not([id]){display:flex;gap:8px}#ligne{margin:0 14px}#ou,#heure{grid-area:1/1/2/4;justify-self:start}#heure{justify-self:end}
+#cmd button{width:58px;height:48px;padding:0;display:grid;place-items:center}#cmd svg{width:26px;height:26px;fill:var(--ink);stroke:var(--ink);stroke-width:4;stroke-linejoin:round;stroke-linecap:round;grid-area:1/1}#cmd button:hover svg{fill:var(--red);stroke:var(--red)}#pause.arret .p,#pause:not(.arret) .l{display:none}
 /* ligne de temps : la zone à toucher est plus haute que le trait */
 #ligne{position:relative;height:44px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px}
 #ligne i{position:absolute;left:0;right:0;top:13px;height:18px;border:4px solid var(--ink);border-radius:10px;background:var(--pale);overflow:hidden}
 #barre{display:block;height:100%;width:0;background:var(--red)}#reperes u{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--ink)}
 #pouce{position:absolute;top:8px;left:0;width:28px;height:28px;margin-left:-14px;border:4px solid var(--ink);border-radius:50%;background:var(--must);pointer-events:none}
 #heure,#ou{font:400 16px/1 Lil,"Arial Black",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--pale);border:4px solid var(--ink);border-radius:12px;padding:7px 10px;white-space:nowrap}
-#ou{grid-column:1/-1;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#ou{max-width:calc(100% - 128px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .joue #ecran{cursor:none}.joue.vu #ecran{cursor:default}.joue.vu #cmd{display:grid}
 #ecran:fullscreen{aspect-ratio:auto;border-radius:0;width:100vw;height:100vh;display:grid;place-items:center}
 #ecran:fullscreen #tube{inset:auto;width:min(100vw,133.334vh);height:min(75vw,100vh)}
@@ -67,8 +68,8 @@ button:disabled{opacity:.4;cursor:default}
 @media(orientation:portrait){#ecran.couche{--long:100vh}@supports(height:1dvh){#ecran.couche{--long:100dvh}}
 #ecran.couche #tube{width:min(var(--long),133.334vw);height:min(calc(var(--long)*.75),100vw);transform:rotate(90deg)}
 #ecran.couche #cmd{inset:auto;top:50%;left:50%;width:var(--long);height:100vw;align-content:end;transform:translate(-50%,-50%) rotate(90deg)}}
-@media(max-width:860px){#gauche{position:static}#poste{grid-template-columns:minmax(0,1fr);border-radius:32px}#ant{height:50px}#cmd button{padding:0 9px;font-size:15px}#cmd>div:last-child{gap:6px}}
-@media(max-width:520px){#cmd{padding:0 14px 14px}#ou{grid-area:1/1}#heure{grid-area:1/2}#ligne{grid-column:1/-1;margin:0 10px}#cmd button{padding:0 7px;font-size:14px}}
+@media(max-width:860px){#gauche{position:static}#poste{grid-template-columns:minmax(0,1fr);border-radius:32px}#ant{height:50px}}
+@media(max-width:520px){#cmd{padding:0 14px 14px;column-gap:8px}#cmd button{width:46px}#cmd>div:not([id]){gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:480px){#langues{grid-template-columns:minmax(0,1fr)}#regles li{gap:5px;grid-template-columns:minmax(0,1fr) auto 32px}label{grid-template-columns:58px minmax(0,1fr);gap:8px}#regles button[data-voir]{padding:0 9px}#regles .grp{grid-template-columns:minmax(0,1fr) 32px}.grp>div:first-child{grid-area:1/1/2/3}.grp>div>b{min-height:40px;display:grid;align-items:center}.grp>button{grid-column:1/3}.grp>.ordre{grid-area:1/2;align-self:start;height:52px}
 .grp>div{padding-bottom:0}.grp>button{margin-bottom:10px}.seg span{padding:4px 5px;font-size:14px}}
