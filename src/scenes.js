@@ -20,6 +20,10 @@ function cascade(t,per=1.5,h=250,n=3){ // n impair ; mêmes mains, plus de balle
   bs.push(ball(x,y,17,cs[i]))}
  const hd=s=>{let p=((t/per+(s<0?0:.5))*n)%1,d=.45;if(p<d){const q=p/d;return[s*mix(out,inn,q),y0+16*Math.sin(q*Math.PI)]}const q=(p-d)/(1-d);return[s*mix(inn,out,ease(q)),y0-6*Math.sin(q*Math.PI)]};
  return{L:{h:hd(-1),k:[-96,-130],a:-8,t:'open'},R:{h:hd(1),k:[96,-130],a:8,t:'open'},top:bs.join('')}}
+const tomate=(x,y,a=0,s=1)=>G(x,y,a,s,el('M0 -27C16 -36 38 -24 37 2C36 26 18 34 0 33C-18 34 -36 26 -37 2C-38 -24 -16 -36 0 -27Z',C.red,6)+ln('M-24 -4Q-24 -15 -14 -18',C.white,5)+queue(0,-27));
+const queue=(x,y)=>G(x,y,0,1,el('M-4 -4L-26 6L-14 -8L-26 -18L-6 -13L-4 -28L6 -27L6 -13L26 -18L14 -8L26 6L4 -4L0 10Z',C.dteal,4));
+const ecrase=q=>{const c=9*cl((q-.3)/2.5),k=1.25-.25*cl(q/.15); // tomate écrasée sur le ventre : q = temps depuis le choc ; la pulpe glisse un peu. Queue, pépins et peau bien visibles, pour que ce soit une tomate et rien d'autre
+ return G(0,-150,0,k,el(`M-46 -4L-64 -14L-48 -22L-54 -40L-34 -34L-24 -52L-8 -40L10 -54L20 -38L42 -44L42 -26L62 -18L48 -4L60 12L40 14L34 ${30+c}L18 20L4 ${36+c}L-10 20L-28 ${30+c}L-34 14L-58 12Z`,C.pink,6)+G(0,-8+c*.5,-14,1,el('M0 -25C22 -32 42 -20 41 0C40 18 22 25 0 24C-22 25 -40 18 -41 0C-42 -20 -22 -32 0 -25Z',C.red,5)+ln('M-29 -2Q-29 -13 -18 -16',C.white,5)+queue(2,-14))+[[-46,-28],[-40,10],[-22,24],[14,24],[44,6],[46,-24],[16,-42]].map(([x,y])=>`<ellipse cx="${x}" cy="${y+c*.4}" rx="4" ry="6" transform="rotate(${x} ${x} ${y})" fill="${C.must}" stroke="${C.ink}" stroke-width="2"/>`).join(''))};
 const dropped=(f,x0,y0=440)=>[[-60,30,C.red,-70],[20,-40,C.white,45],[70,60,C.must,120]].map(([dx,dy,c,v])=>{ // balles qui tombent, f = temps depuis la chute
  const y=y0+dy,g0=832,tf=Math.sqrt((g0-y)/1500);let yy=y+1500*f*f;if(f>tf){const q=(f-tf)/.4;yy=g0-(q<1?4*q*(1-q)*80:0)}return ball(x0+dx+v*Math.min(f,1.3),yy,18,c)}).join('');
 // --- personnages

@@ -30,7 +30,7 @@ CLIPS=[
   pauses=[(21.15,.75,'next'),(23.1,.15,'sourit'),(23.65,.2,'salue'),(24.95,.55,'quitte')],
   st=[(18.5,20.5,'q1'),(20.6,21.2,'q2'),(21.26,22.2,'q3'),(22.32,24.95,'q4'),(25.05,26.75,'q5')],
   rep=dict(attention=18.54,crie=19.48,cri=20.66,termine=21.34,sourire=22.46,saluer=23.21,partir=23.98,mechant=25.05,juste=25.7,definitif=26.55),
-  fx=[('attention',-.75,S.boing(150,.4),.3),('next',0,S.whistle(1700,350,.42,curve=1.4),.38),('next',.42,S.crash(),.42),('sourit',-.02,S.sparkle(),.4),('salue',0,S.whistle(700,380,.2),.3),
+  fx=[('attention',-.75,S.boing(150,.4),.3),('next',-.1,S.whistle(700,1600,.5),.3),('next',.42,S.splash(),.8),('sourit',-.02,S.sparkle(),.4),('salue',0,S.whistle(700,380,.2),.3),
       ('quitte',-.05,S.feet(),.5),('quitte',.25,S.whoosh(),.35),('definitif',.17,S.slam(),.7)],
   mus=[(11,12,'attention',.01,.35)]),
  dict(id='photo',voix='voix-C-seule.wav',a=26.77,b=31.45,pre=1.1,post=1.7,rempl=[(28.98,31.43,'n2')],

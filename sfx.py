@@ -93,3 +93,7 @@ def grillons(d=1.6):
 def berceuse():return norm(seq([(i*.22,bell(f,.7,5)) for i,f in enumerate((1319,1319,1568,1319,1319,1568))],2.0))
 def foule(d=2.2): # vrai public qui crie de joie
     x=enreg('foule')[:int(d*SR)];return np.tanh(x*env(len(x),.03,.8))
+def splash(): # tomate qui s'écrase : choc mou, jus, puis quelques gouttes. Tirage à part, pour ne pas changer les sons fabriqués ensuite
+    r=np.random.default_rng(5);t=T(.8);b=r.normal(0,1,len(t));q=T(.05)
+    x=.9*np.sin(ph(110*(1+1.8*np.exp(-28*t))))*np.exp(-15*t)+.8*norm(bp(b,350,2600))*np.exp(-13*t)*(1+.5*np.sin(2*np.pi*31*t))+.3*norm(bp(b,2500,8000))*np.exp(-26*t)
+    return norm(x+seq([(a,np.sin(ph(f*(1+5*q)))*np.exp(-65*q)*v) for a,f,v in((.2,620,.3),(.29,480,.24),(.38,760,.2),(.52,540,.15))],.8)[:len(t)])

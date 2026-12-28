@@ -49,13 +49,14 @@ next(t,{e,dur,talk}){
  else if(t<e.saluer)g={e:'happy',L:{h:[-90,-120],k:[-90,-180],a:-30,t:'open'},R:{h:[90,-120],k:[90,-180],a:30,t:'open'},headTilt:-5};
  else if(!caught){const u=ease((t-e.saluer)/.35)*(1-ease((t-e.salue-.1)/.3));g={e:t>e.partir?'smile':'happy',tilt:42*u,lean:-16*u,L:{h:[-100,-130],k:[-96,-180],a:-30,t:'open'},R:{h:[mix(90,-6,u),mix(-120,-130,u)],k:[96,-140],a:mix(30,-80,u),t:'flat'}}}
  else g={e:'shout',tilt:-18*ease((t-cat)/.15),lean:-14,fL:[10,-10],fR:[96,-34],kL:[20,-40],kR:[70,-20],dirL:1,L:{h:[-104,-262+w*4],k:[-110,-170],a:-25,t:'open'},R:{h:[118,-236-w*4],k:[110,-160],a:35,t:'open'}};
+ if(t>=hit&&!caught)g.tilt=(g.tilt||0)+16*Math.max(0,1-(t-hit)/.35);if(t>=hit)g.front=ecrase(t-hit);
  let s=set(690)+hook;
  if(px>-250)s+=guy({...max,x:px,y:852,s:1.08,...g});
  {const f=t-e.sourit+.02;if(f>0&&f<.7)s+=star(716,622,1.5*Math.sin(cl(f/.7)*Math.PI),f*120,C.white)}
  if(t>=hit)s+=dropped(t-hit,690);
- if(t>e.next){const f=cl((t-e.next)/.42),q=t-hit,y=mix(-160,866,f*f),sq=q>=0&&q<.2?1-.2*Math.sin(q/.2*Math.PI):1;
-  s+=`<g transform="translate(905 ${y}) scale(${2-sq} ${sq})">${q>=0?ln('M-120 6l-46 14M-90 14l-26 24M110 6l50 12M84 14l30 22',C.ink,5):''}${ln('M-24 -140Q-24 -176 0 -176Q24 -176 24 -140',C.ink,14)}${el('M-62 -140H62L92 0H-92Z',C.dteal,7)}${T(0,-46,46,'100 KG',C.white)}</g>`;
-  if(q>=0&&q<.5)s+=[-1,1].map(d=>[0,1,2].map(i=>`<circle cx="${905+d*(90+q*260+i*30)}" cy="${850-i*22-q*40}" r="${(26-i*5)*(1-q*2)}" fill="${C.white}" stroke="${C.ink}" stroke-width="4"/>`).join('')).join('')}
+ {const f=(t-e.next+.1)/.52,q=t-hit; // une tomate part du public, s'écrase sur lui et y reste
+  if(f>0&&q<0)s+=tomate(mix(300,684,f),mix(960,684,f)-250*Math.sin(f*Math.PI),f*430-120,1.15);
+  if(q>=0&&q<.6)s+=[[-150,-90,11],[-110,-150,8],[165,-50,8],[-170,-20,8]].map(([x,y,r])=>{const u=cl(q/.6);return ci(690+x*(.75+u*.8),682+y*(.75+u*.8)+330*u*u,r*(1-u*.5),C.red,4)}).join('')}
  if(hook)s+=`<clipPath id="hk"><rect x="-300" y="691" width="1700" height="200"/></clipPath><g clip-path="url(#hk)">${caught?hook:''}</g>`;
  const jump=t<.75&&t>.45?-60*Math.sin((t-.45)/.3*Math.PI):0,b=Math.sin(t*4.2);
  const h=t<e.crie?{e:talk(t),headTilt:-4,L:{h:[-96,-268+8*b],k:[-116,-180],a:-4,t:'point'},R:hips.R}
